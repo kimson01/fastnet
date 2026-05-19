@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-
 use App\Models\Customer;
 use App\Models\Package;
 
@@ -14,7 +13,9 @@ class CustomerController extends Controller
      */
     public function index()
     {
-        $customers = Customer::latest()->get();
+        $customers = Customer::latest()
+            ->paginate(20)
+            ->withQueryString();
 
         return view(
             'admin.customers.index',
@@ -23,11 +24,11 @@ class CustomerController extends Controller
     }
 
     /**
-     * Create form
+     * Create customer form
      */
     public function create()
     {
-        $packages = Package::all();
+        $packages = Package::with('bandwidthRule')->get();
 
         return view(
             'admin.customers.create',
@@ -42,11 +43,11 @@ class CustomerController extends Controller
     {
         $request->validate([
 
-            'full_name' => 'required',
+            'full_name'   => 'required',
 
-            'phone' => 'required',
+            'phone'       => 'required',
 
-            'package_id' => 'required',
+            'package_id'  => 'required',
 
         ]);
 
@@ -56,45 +57,57 @@ class CustomerController extends Controller
 
         Customer::create([
 
-            'full_name' => $request->full_name,
+            'full_name'   => $request->full_name,
 
-            'phone' => $request->phone,
+            'phone'       => $request->phone,
 
-            'email' => $request->email,
+            'email'       => $request->email,
 
-            'location' => $request->location,
+            'location'    => $request->location,
 
-            'package_id' => $package->id,
+            'package_id'  => $package->id,
 
-            'account_type' => $request->account_type,
+            'account_type'=> $request->account_type,
 
-            'status' => 'active',
+            'status'      => 'active',
 
-            'expires_at' => now()->addHours(
+            'expires_at'  => now()->addHours(
                 $package->duration_hours
             ),
+
         ]);
-logActivity(
 
-    'Customer Created',
+        logActivity(
 
-    'Created customer: ' . $request->name
-);
+            'Customer Created',
+
+            'Created customer: ' . $request->full_name
+
+        );
+
         return redirect('/admin/customers')
+
             ->with(
+
                 'success',
+
                 'Customer created successfully'
+
             );
     }
-    public function show($id)
-{
-    $customer = \App\Models\Customer::with(
-        'vouchers'
-    )->findOrFail($id);
 
-    return view(
-        'admin.customers.show',
-        compact('customer')
-    );
-}
+    /**
+     * Show customer
+     */
+    public function show($id)
+    {
+        $customer = Customer::with(
+            'vouchers'
+        )->findOrFail($id);
+
+        return view(
+            'admin.customers.show',
+            compact('customer')
+        );
+    }
 }

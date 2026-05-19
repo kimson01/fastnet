@@ -18,11 +18,22 @@ class AdminUserController extends Controller
 
     public function index()
     {
-        $admins = User::latest()->get();
+        $totalAdmins = User::count();
+        $superAdmins = User::where('role', 'super_admin')->count();
+        $branchAdmins = User::where('role', '!=', 'super_admin')->count();
+
+        $admins = User::latest()
+            ->paginate(20)
+            ->withQueryString();
 
         return view(
             'admin.users.index',
-            compact('admins')
+            compact(
+                'admins',
+                'totalAdmins',
+                'superAdmins',
+                'branchAdmins'
+            )
         );
     }
 
@@ -67,6 +78,45 @@ class AdminUserController extends Controller
             'success',
 
             'Admin created successfully'
+        );
+    }
+
+    public function update(Request $request, $id)
+    {
+        $admin = User::findOrFail($id);
+
+        $data = [
+
+            'name' =>
+                $request->name,
+
+            'email' =>
+                $request->email,
+
+            'role' =>
+                $request->role,
+        ];
+
+        if (
+            $request->filled('password')
+        ) {
+            $data['password'] = Hash::make(
+                $request->password
+            );
+        }
+
+        $admin->update($data);
+
+        logActivity(
+            'Admin Updated',
+            'Updated admin: ' . $admin->name
+        );
+
+        return back()->with(
+
+            'success',
+
+            'Admin updated successfully'
         );
     }
 

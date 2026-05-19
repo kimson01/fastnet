@@ -12,11 +12,16 @@ class Package extends Model
     'speed',
     'duration_hours',
     'mikrotik_profile',
+    'bandwidth_rule_id',
 ];
 public function payments()
 {
     return $this->hasMany(
         Payment::class
     );
+}
+public function bandwidthRule()
+{
+    return $this->belongsTo(BandwidthRule::class);
 }
 }

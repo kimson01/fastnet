@@ -36,5 +36,13 @@ return Application::configure(
     //
 
 })
+->withMiddleware(function ($middleware) {
 
+    $middleware->append(
+
+        \App\Http\Middleware\SystemMaintenanceGuard::class
+
+    );
+
+})
 ->create();

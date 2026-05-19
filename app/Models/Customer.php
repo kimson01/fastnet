@@ -9,33 +9,81 @@ class Customer extends Model
     protected $fillable = [
 
         'full_name',
-
         'phone',
-
         'email',
-
         'location',
 
         'package_id',
+        'pppoe_package_id',
+
+        'username',
+        'password',
+
+        'router_name',
+
+        'status',
+        'pppoe_active',
+        'mikrotik_synced',
+        'sync_status',
+        'sync_error',
 
         'account_type',
 
-        'status',
+        'expires_at'
 
-        'expires_at',
     ];
+
+    protected $casts = [
+
+        'expires_at' => 'datetime',
+
+        'pppoe_active' => 'boolean',
+
+        'mikrotik_synced' => 'boolean'
+
+    ];
+
+    /*
+    |--------------------------------------------------------------------------
+    | HOTSPOT PACKAGE
+    |--------------------------------------------------------------------------
+    */
 
     public function package()
     {
-        return $this->belongsTo(Package::class);
+        return $this->belongsTo(
+            Package::class
+        );
     }
-    public function payments()
-{
-    return $this->hasMany(Payment::class);
-}
 
+    /*
+    |--------------------------------------------------------------------------
+    | PPPoE PACKAGE
+    |--------------------------------------------------------------------------
+    */
+
+    public function pppoePackage()
+    {
+        return $this->belongsTo(
+            PppoePackage::class
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | VOUCHERS
+    |--------------------------------------------------------------------------
+    */
+public function invoices()
+{
+    return $this->hasMany(
+        Invoice::class
+    );
+}
     public function vouchers()
     {
-        return $this->hasMany(Voucher::class);
+        return $this->hasMany(
+            Voucher::class
+        );
     }
 }

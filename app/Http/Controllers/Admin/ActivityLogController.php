@@ -10,6 +10,9 @@ class ActivityLogController extends Controller
 {
     public function index()
     {
+        $adminActions = ActivityLog::whereNotNull('user_id')->count();
+        $systemEvents = ActivityLog::whereNull('user_id')->count();
+
         $logs = ActivityLog::with('user')
 
             ->latest()
@@ -20,7 +23,11 @@ class ActivityLogController extends Controller
 
             'admin.logs.index',
 
-            compact('logs')
+            compact(
+                'logs',
+                'adminActions',
+                'systemEvents'
+            )
         );
     }
 }

@@ -188,6 +188,12 @@
 
         </div>
 
+        <div class="d-flex justify-content-center mt-4">
+
+            {{ $histories->links() }}
+
+        </div>
+
     </div>
 
 </div>

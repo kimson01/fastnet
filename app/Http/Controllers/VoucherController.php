@@ -11,10 +11,31 @@ use App\Services\MikroTikService;
 use Illuminate\Support\Str;
 class VoucherController extends Controller
 {
+    protected int $perPage = 20;
+
    public function generate($id)
 {
     $package = Package::findOrFail($id);
+/*
+|--------------------------------------------------------------------------
+| SYSTEM GUARD
+|--------------------------------------------------------------------------
+*/
 
+if (
+    setting(
+        'disable_voucher_generation'
+    )
+)
+{
+    return back()->with(
+
+        'error',
+
+        'Voucher generation disabled by system administrator'
+
+    );
+}
     /**
      * Generate voucher code
      */
@@ -98,15 +119,19 @@ public function index()
         $activeUsers
     )->pluck('user')->toArray();
 
+    $totalVouchers = Voucher::count();
+
     $vouchers = Voucher::with('package')
         ->latest()
-        ->get();
+        ->paginate(20)
+        ->withQueryString();
 
     return view(
         'admin.vouchers.index',
         compact(
             'vouchers',
-            'onlineUsers'
+            'onlineUsers',
+            'totalVouchers'
         )
     );
 }
@@ -205,21 +230,37 @@ usort($sessions, function ($a, $b) {
     $totalTraffic =
         $totalDownload + $totalUpload;
 
-    return view(
-        'admin.vouchers.sessions',
-        compact(
-
-            'sessions',
-
-            'totalUsers',
-
-            'totalDownload',
-
-            'totalUpload',
-
-            'totalTraffic'
-        )
+    $page = request()->integer(
+        'page',
+        1
     );
+
+    $sessionCollection = collect($sessions)->values();
+
+    $sessions = new \Illuminate\Pagination\LengthAwarePaginator(
+        $sessionCollection->forPage(
+            $page,
+            $this->perPage
+        )->values(),
+        $sessionCollection->count(),
+        $this->perPage,
+        $page,
+        [
+            'path' => request()->url(),
+            'query' => request()->query(),
+        ]
+    );
+
+    return view(
+    'admin.hotspot.sessions',
+    compact(
+        'sessions',
+        'totalUsers',
+        'totalDownload',
+        'totalUpload',
+        'totalTraffic'
+    )
+);
 }
 public function disconnect($id)
 {
@@ -304,7 +345,8 @@ public function history()
 {
     $histories =
         \App\Models\SessionHistory::latest()
-        ->get();
+        ->paginate(20)
+        ->withQueryString();
 
     return view(
         'admin.vouchers.history',

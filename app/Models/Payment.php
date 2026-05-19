@@ -6,6 +6,20 @@ use Illuminate\Database\Eloquent\Model;
 
 class Payment extends Model
 {
+    public const STATUS_PENDING = 'pending';
+    public const STATUS_COMPLETED = 'completed';
+    public const STATUS_FAILED = 'failed';
+    public const STATUS_REVERSED = 'reversed';
+    public const STATUS_REFUNDED = 'refunded';
+
+    public const STATUSES = [
+        self::STATUS_PENDING,
+        self::STATUS_COMPLETED,
+        self::STATUS_FAILED,
+        self::STATUS_REVERSED,
+        self::STATUS_REFUNDED,
+    ];
+
     protected $fillable = [
 
         'customer_id',

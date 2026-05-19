@@ -1,73 +1,80 @@
+
+
 @extends('admin.layouts.app')
 
 @section('content')
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<!-- PAGE HEADER -->
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
 
     <div>
 
-        <h1 class="fw-bold">
+        <h2 class="fw-bold text-white mb-1">
             Dashboard
-        </h1>
+        </h2>
 
-        <p class="text-muted">
-            Live billing, vouchers, and hotspot activity.
+        <p class="text-secondary mb-0">
+            Monitor vouchers, billing, customers and hotspot activity.
         </p>
 
     </div>
 
-    <a href="/packages"
-       class="btn btn-success">
+    <div class="d-flex gap-2 flex-wrap">
 
-        Generate Vouchers
+        <a href="/admin/vouchers"
+           class="btn btn-primary rounded-3 px-4">
 
-    </a>
+            <i class="bi bi-ticket-perforated"></i>
+
+            Vouchers
+
+        </a>
+
+        <a href="/admin/packages"
+           class="btn btn-dark border border-secondary rounded-3 px-4 text-white">
+
+            <i class="bi bi-box-seam"></i>
+
+            Packages
+
+        </a>
+
+    </div>
 
 </div>
+
+<!-- STATS -->
 
 <div class="row g-4 mb-4">
 
-    <div class="col-md-3">
+    <!-- TOTAL VOUCHERS -->
 
-        <div class="card shadow-sm border-0">
+    <div class="col-12 col-sm-6 col-xl-3">
 
-            <div class="card-body">
+        <div class="card-custom h-100">
 
-                <h6 class="text-muted">
-                    TOTAL VOUCHERS
-                </h6>
+            <div class="d-flex justify-content-between align-items-start">
 
-                <h1 class="fw-bold">
-                    {{ $totalVouchers }}
-                </h1>
+                <div>
 
-                <small class="text-muted">
-                    Generated vouchers
-                </small>
+                    <small class="text-secondary d-block mb-2">
+                        TOTAL VOUCHERS
+                    </small>
 
-            </div>
+                    <h2 class="fw-bold text-white mb-1">
+                        {{ $totalVouchers }}
+                    </h2>
 
-        </div>
+                    <small class="text-secondary">
+                        Generated hotspot vouchers
+                    </small>
 
-    </div>
+                </div>
 
-    <div class="col-md-3">
-
-        <div class="card shadow-sm border-0">
-
-            <div class="card-body">
-
-                <h6 class="text-muted">
-                    USED VOUCHERS
-                </h6>
-
-                <h1 class="fw-bold text-danger">
-                    {{ $usedVouchers }}
-                </h1>
-
-                <small class="text-muted">
-                    Consumed vouchers
-                </small>
+                <div class="bg-success bg-opacity-25 rounded-3 p-3">
+                    <i class="bi bi-ticket-perforated text-success"></i>
+                </div>
 
             </div>
 
@@ -75,23 +82,33 @@
 
     </div>
 
-    <div class="col-md-3">
+    <!-- USED -->
 
-        <div class="card shadow-sm border-0">
+    <div class="col-12 col-sm-6 col-xl-3">
 
-            <div class="card-body">
+        <div class="card-custom h-100">
 
-                <h6 class="text-muted">
-                    UNUSED VOUCHERS
-                </h6>
+            <div class="d-flex justify-content-between align-items-start">
 
-                <h1 class="fw-bold text-success">
-                    {{ $unusedVouchers }}
-                </h1>
+                <div>
 
-                <small class="text-muted">
-                    Available vouchers
-                </small>
+                    <small class="text-secondary d-block mb-2">
+                        USED VOUCHERS
+                    </small>
+
+                    <h2 class="fw-bold text-danger mb-1">
+                        {{ $usedVouchers }}
+                    </h2>
+
+                    <small class="text-secondary">
+                        Consumed hotspot accounts
+                    </small>
+
+                </div>
+
+                <div class="bg-danger bg-opacity-25 rounded-3 p-3">
+                    <i class="bi bi-wifi-off text-danger"></i>
+                </div>
 
             </div>
 
@@ -99,23 +116,67 @@
 
     </div>
 
-    <div class="col-md-3">
+    <!-- UNUSED -->
 
-        <div class="card shadow-sm border-0">
+    <div class="col-12 col-sm-6 col-xl-3">
 
-            <div class="card-body">
+        <div class="card-custom h-100">
 
-                <h6 class="text-muted">
-                    TOTAL PACKAGES
-                </h6>
+            <div class="d-flex justify-content-between align-items-start">
 
-                <h1 class="fw-bold">
-                    {{ $totalPackages }}
-                </h1>
+                <div>
 
-                <small class="text-muted">
-                    Active internet plans
-                </small>
+                    <small class="text-secondary d-block mb-2">
+                        AVAILABLE VOUCHERS
+                    </small>
+
+                    <h2 class="fw-bold text-success mb-1">
+                        {{ $unusedVouchers }}
+                    </h2>
+
+                    <small class="text-secondary">
+                        Ready for customers
+                    </small>
+
+                </div>
+
+                <div class="bg-success bg-opacity-25 rounded-3 p-3">
+                    <i class="bi bi-check-circle text-success"></i>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- PACKAGES -->
+
+    <div class="col-12 col-sm-6 col-xl-3">
+
+        <div class="card-custom h-100">
+
+            <div class="d-flex justify-content-between align-items-start">
+
+                <div>
+
+                    <small class="text-secondary d-block mb-2">
+                        TOTAL PACKAGES
+                    </small>
+
+                    <h2 class="fw-bold text-white mb-1">
+                        {{ $totalPackages }}
+                    </h2>
+
+                    <small class="text-secondary">
+                        Internet plans available
+                    </small>
+
+                </div>
+
+                <div class="bg-primary bg-opacity-25 rounded-3 p-3">
+                    <i class="bi bi-box text-primary"></i>
+                </div>
 
             </div>
 
@@ -125,28 +186,167 @@
 
 </div>
 
-<div class="row g-4">
+<!-- SECOND ROW -->
 
-    <div class="col-md-4">
+<div class="row g-4 mb-4">
 
-        <div class="card shadow-sm border-0">
+    <!-- ACTIVE SESSIONS -->
 
-            <div class="card-body">
+    <div class="col-12 col-lg-4">
 
-                <h4 class="fw-bold">
-                    Package Management
-                </h4>
+        <div class="card-custom h-100">
 
-                <p class="text-muted">
-                    Create and manage internet plans.
-                </p>
+            <div class="d-flex justify-content-between align-items-start mb-3">
 
-                <a href="/admin/packages"
-                   class="btn btn-dark">
+                <div>
 
-                    Open Packages
+                    <small class="text-secondary d-block mb-2">
+                        ACTIVE SESSIONS
+                    </small>
 
-                </a>
+                    <h1 class="fw-bold text-success">
+                        {{ $activeSessions }}
+                    </h1>
+
+                </div>
+
+                <div class="bg-success bg-opacity-25 rounded-3 p-3">
+                    <i class="bi bi-router-fill text-success"></i>
+                </div>
+
+            </div>
+
+            <p class="text-secondary mb-0">
+                Connected hotspot and PPPoE users.
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- QUICK ACTIONS -->
+
+    <div class="col-12 col-lg-8">
+
+        <div class="card-custom h-100">
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+
+                <div>
+
+                    <h5 class="fw-bold text-white mb-1">
+                        Quick Actions
+                    </h5>
+
+                    <small class="text-secondary">
+                        Frequently used system modules
+                    </small>
+
+                </div>
+
+            </div>
+
+            <div class="row g-3">
+
+                <div class="col-12 col-md-6 col-xl-3">
+
+                    <a href="/admin/vouchers"
+                       class="text-decoration-none">
+
+                        <div class="card-custom text-center h-100 border border-success-subtle">
+
+                            <div class="mb-3">
+                                <i class="bi bi-ticket-perforated-fill text-success fs-1"></i>
+                            </div>
+
+                            <h6 class="fw-bold text-white">
+                                Vouchers
+                            </h6>
+
+                            <small class="text-secondary">
+                                Generate and manage hotspot vouchers
+                            </small>
+
+                        </div>
+
+                    </a>
+
+                </div>
+
+                <div class="col-12 col-md-6 col-xl-3">
+
+                    <a href="/admin/customers"
+                       class="text-decoration-none">
+
+                        <div class="card-custom text-center h-100 border border-success-subtle">
+
+                            <div class="mb-3">
+                                <i class="bi bi-people-fill text-success fs-1"></i>
+                            </div>
+
+                            <h6 class="fw-bold text-white">
+                                Customers
+                            </h6>
+
+                            <small class="text-secondary">
+                                Manage customer accounts
+                            </small>
+
+                        </div>
+
+                    </a>
+
+                </div>
+
+                <div class="col-12 col-md-6 col-xl-3">
+
+                    <a href="/admin/payments"
+                       class="text-decoration-none">
+
+                        <div class="card-custom text-center h-100 border border-success-subtle">
+
+                            <div class="mb-3">
+                                <i class="bi bi-credit-card-fill text-success fs-1"></i>
+                            </div>
+
+                            <h6 class="fw-bold text-white">
+                                Payments
+                            </h6>
+
+                            <small class="text-secondary">
+                                View M-Pesa and manual payments
+                            </small>
+
+                        </div>
+
+                    </a>
+
+                </div>
+
+                <div class="col-12 col-md-6 col-xl-3">
+
+                    <a href="/admin/bandwidth-rules"
+                       class="text-decoration-none">
+
+                        <div class="card-custom text-center h-100 border border-success-subtle">
+
+                            <div class="mb-3">
+                                <i class="bi bi-speedometer2 text-success fs-1"></i>
+                            </div>
+
+                            <h6 class="fw-bold text-white">
+                                Bandwidth
+                            </h6>
+
+                            <small class="text-secondary">
+                                Control speed limits and shaping
+                            </small>
+
+                        </div>
+
+                    </a>
+
+                </div>
 
             </div>
 
@@ -154,171 +354,7 @@
 
     </div>
 
-    <div class="col-md-4">
-
-        <div class="card shadow-sm border-0">
-
-            <div class="card-body">
-
-                <h4 class="fw-bold">
-                    Voucher Dashboard
-                </h4>
-
-                <p class="text-muted">
-                    Review and manage generated vouchers.
-                </p>
-
-                <a href="/vouchers"
-                   class="btn btn-primary">
-
-                    Open Vouchers
-
-                </a>
-
-            </div>
-
-        </div>
-
-    </div>
-
-    <div class="col-md-3">
-
-    <div class="card shadow-sm border-0">
-
-        <div class="card-body">
-
-            <h6 class="text-muted">
-                ACTIVE SESSIONS
-            </h6>
-
-            <h1 class="fw-bold text-primary">
-                {{ $activeSessions }}
-            </h1>
-
-            <small class="text-muted">
-                Connected hotspot users
-            <td>
-
-
-
-</td></small>
-
-        </div>
-
-    </div>
-
-</div>
-
-        </div>
-
-    </div>
-<div class="card shadow-sm border-0 mt-4">
-
-    <div class="card-body">
-
-        <div class="d-flex justify-content-between align-items-center mb-3">
-
-            <div>
-
-                <h4 class="fw-bold mb-0">
-                    Active Hotspot Sessions
-                </h4>
-
-                <small class="text-muted">
-                    Live users connected to MikroTik
-                </small>
-
-            </div>
-
-        </div>
-
-        <div class="table-responsive">
-
-            <table class="table table-hover align-middle">
-
-                <thead class="table-dark">
-
-                    <tr>
-<th>#</th>
-                        <th>User</th>
-
-                        <th>IP Address</th>
-
-                        <th>MAC Address</th>
-
-                        <th>Uptime</th>
-
-                        <th>Server</th>
-<th>Actions</th>
-                    </tr>
-
-                </thead>
-
-                <tbody>
-
-                    @forelse($activeUsers as $user)
-
-                    <tr>
-
-                        <td>
-
-                            <strong>
-                                {{ $user['user'] ?? 'N/A' }}
-                            </strong>
-
-                        </td>
-
-                        <td>
-                            {{ $user['address'] ?? 'N/A' }}
-                        </td>
-
-                        <td>
-                            {{ $user['mac-address'] ?? 'N/A' }}
-                        </td>
-
-                        <td>
-                            {{ $user['uptime'] ?? 'N/A' }}
-                        </td>
-
-                        <td>
-                            {{ $user['server'] ?? 'N/A' }}
-                        </td>
-                        
-<td>
-
-    <a href="/admin/hotspot/disconnect/{{ $user['.id'] }}"
-       class="btn btn-sm btn-danger">
-
-        Disconnect
-
-    </a>
-
-</td>
-                    </tr>
-
-                    @empty
-
-                    <tr>
-
-                        <td colspan="5" class="text-center text-muted">
-
-                            No active hotspot users
-
-                        </td>
-
-                    </tr>
-
-                    @endforelse
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-    </div>
-
-</div>
 </div>
 
 @endsection
+

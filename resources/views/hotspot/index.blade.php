@@ -222,6 +222,12 @@
 
     </div>
 
+    <div class="d-flex justify-content-center mt-4">
+
+        {{ $packages->links() }}
+
+    </div>
+
 </div>
 <!-- PAYMENT MODAL -->
 

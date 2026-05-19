@@ -122,6 +122,16 @@
 
     </div>
 
+    @if(method_exists($packages, 'links'))
+
+        <div class="d-flex justify-content-center mt-4">
+
+            {{ $packages->links() }}
+
+        </div>
+
+    @endif
+
 </div>
 
 </body>

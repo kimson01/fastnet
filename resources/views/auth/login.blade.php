@@ -1,289 +1,178 @@
-<x-guest-layout>
 
-    <style>
+@extends('layouts.guest')
 
-        body {
+@section('content')
 
-            background:
-                linear-gradient(
-                    135deg,
-                    #000000,
-                    #071a07
-                );
+<div class="min-vh-100 d-flex align-items-center justify-content-center"
+     style="
+        background:
+        linear-gradient(
+            135deg,
+            #050505,
+            #0b0b0b,
+            #101010
+        );
+     ">
 
-            min-height: 100vh;
-        }
+    <div class="card border-0 shadow-lg"
+         style="
+            width: 420px;
+            border-radius: 28px;
+            background: rgba(20,20,20,0.94);
+            border: 1px solid rgba(255,255,255,0.05);
+            backdrop-filter: blur(20px);
+         ">
 
-        .fastnet-card {
+        <div class="card-body p-5">
 
-            background:
-                rgba(255,255,255,0.08);
+            <!-- LOGO AREA -->
 
-            backdrop-filter: blur(12px);
+            <div class="text-center mb-4">
 
-            border:
-                1px solid rgba(255,255,255,0.1);
+                <!-- FULL LOGO -->
 
-            border-radius: 24px;
+                <img src="{{ asset('images/logofastnet.png') }}"
+                     alt="FastNet Logo"
+                     class="img-fluid mb-3"
+                     style="
+                        width: 140px;
+                        object-fit: contain;
+                        filter:
+                            drop-shadow(
+                                0 0 25px rgba(34,197,94,0.18)
+                            );
+                     ">
 
-            padding: 40px;
+                <!-- TITLE -->
 
-            box-shadow:
-                0 20px 50px rgba(0,0,0,0.5);
-        }
-
-        .fastnet-title {
-
-            font-size: 42px;
-
-            font-weight: bold;
-
-            color: white;
-        }
-
-        .fastnet-subtitle {
-
-            color: #bbb;
-
-            font-size: 15px;
-        }
-
-        .fastnet-input {
-
-            background:
-                rgba(255,255,255,0.08) !important;
-
-            border:
-                1px solid rgba(255,255,255,0.15) !important;
-
-            color: white !important;
-
-            border-radius: 14px !important;
-
-            padding: 14px !important;
-        }
-
-        .fastnet-input:focus {
-
-            border-color:
-                #00c853 !important;
-
-            box-shadow:
-                0 0 0 3px rgba(0,200,83,0.2) !important;
-        }
-
-        .fastnet-btn {
-
-            background:
-                #00c853;
-
-            border: none;
-
-            color: white;
-
-            padding: 14px;
-
-            border-radius: 14px;
-
-            width: 100%;
-
-            font-weight: bold;
-
-            transition: 0.3s;
-        }
-
-        .fastnet-btn:hover {
-
-            background:
-                #00a844;
-        }
-
-        .fastnet-link {
-
-            color:
-                #00e676;
-        }
-
-        .fastnet-link:hover {
-
-            color:
-                white;
-        }
-
-        label {
-
-            color: white !important;
-        }
-
-    </style>
-
-    <div class="min-h-screen flex items-center justify-center px-4">
-
-        <div class="w-full max-w-md">
-
-            <!-- BRAND -->
-
-            <div class="text-center mb-8">
-
-                <h1 class="fastnet-title">
+                <h2 class="fw-bold text-white mb-2"
+                    style="
+                        letter-spacing: 0.5px;
+                    ">
 
                     FastNet
 
-                </h1>
+                </h2>
 
-                <p class="fastnet-subtitle">
+                <!-- SUBTITLE -->
 
-                    ISP Administration Portal
+                <p style="
+                    color:#9ca3af;
+                    font-size:14px;
+                    letter-spacing:0.5px;
+                ">
+
+                    ISP Billing & Network Control
 
                 </p>
 
             </div>
 
-            <!-- CARD -->
+            <!-- SUCCESS -->
 
-            <div class="fastnet-card">
+            @if(session('status'))
 
-                <!-- Session Status -->
+                <div class="alert alert-success border-0 rounded-4">
 
-                <x-auth-session-status
-                    class="mb-4 text-green-400"
-                    :status="session('status')" />
+                    {{ session('status') }}
 
-                <form method="POST"
-                      action="{{ route('login') }}">
+                </div>
 
-                    @csrf
+            @endif
 
-                    <!-- EMAIL -->
+            <!-- LOGIN FORM -->
 
-                    <div>
+            <form method="POST"
+                  action="{{ route('login') }}">
 
-                        <x-input-label
-                            for="email"
-                            :value="__('Email')" />
+                @csrf
 
-                        <x-text-input
+                <!-- EMAIL -->
 
-                            id="email"
+                <div class="mb-3">
 
-                            class="block mt-2 w-full fastnet-input"
+                    <label class="text-light mb-2">
 
-                            type="email"
+                        Email Address
 
-                            name="email"
+                    </label>
 
-                            :value="old('email')"
+                    <input type="email"
+                           name="email"
+                           class="form-control"
+                           required
+                           style="
+                                background:#111;
+                                border:1px solid #222;
+                                color:white;
+                                height:52px;
+                                border-radius:14px;
+                           ">
 
-                            required
+                </div>
 
-                            autofocus
+                <!-- PASSWORD -->
 
-                            autocomplete="username" />
+                <div class="mb-4">
 
-                        <x-input-error
+                    <label class="text-light mb-2">
 
-                            :messages="$errors->get('email')"
+                        Password
 
-                            class="mt-2 text-red-400" />
+                    </label>
 
-                    </div>
+                    <input type="password"
+                           name="password"
+                           class="form-control"
+                           required
+                           style="
+                                background:#111;
+                                border:1px solid #222;
+                                color:white;
+                                height:52px;
+                                border-radius:14px;
+                           ">
 
-                    <!-- PASSWORD -->
+                </div>
 
-                    <div class="mt-5">
+                <!-- BUTTON -->
 
-                        <x-input-label
+                <div class="d-grid">
 
-                            for="password"
+                    <button type="submit"
+                            class="btn btn-lg fw-bold"
+                            style="
+                                background:
+                                    linear-gradient(
+                                        135deg,
+                                        #16a34a,
+                                        #22c55e
+                                    );
 
-                            :value="__('Password')" />
+                                border:none;
 
-                        <x-text-input
+                                color:white;
 
-                            id="password"
+                                height:52px;
 
-                            class="block mt-2 w-full fastnet-input"
+                                border-radius:14px;
 
-                            type="password"
+                                transition:0.3s ease;
+                            ">
 
-                            name="password"
+                        LOGIN
 
-                            required
+                    </button>
 
-                            autocomplete="current-password" />
+                </div>
 
-                        <x-input-error
-
-                            :messages="$errors->get('password')"
-
-                            class="mt-2 text-red-400" />
-
-                    </div>
-
-                    <!-- REMEMBER -->
-
-                    <div class="block mt-5">
-
-                        <label for="remember_me"
-
-                               class="inline-flex items-center">
-
-                            <input
-
-                                id="remember_me"
-
-                                type="checkbox"
-
-                                class="rounded border-gray-300 text-green-600 shadow-sm focus:ring-green-500"
-
-                                name="remember">
-
-                            <span class="ms-2 text-sm text-gray-300">
-
-                                {{ __('Remember me') }}
-
-                            </span>
-
-                        </label>
-
-                    </div>
-
-                    <!-- ACTIONS -->
-
-                    <div class="mt-6">
-
-                        <button class="fastnet-btn">
-
-                            {{ __('Log in') }}
-
-                        </button>
-
-                    </div>
-
-                    <!-- FORGOT -->
-
-                    @if (Route::has('password.request'))
-
-                        <div class="text-center mt-5">
-
-                            <a class="text-sm fastnet-link"
-
-                               href="{{ route('password.request') }}">
-
-                                {{ __('Forgot your password?') }}
-
-                            </a>
-
-                        </div>
-
-                    @endif
-
-                </form>
-
-            </div>
+            </form>
 
         </div>
 
     </div>
 
-</x-guest-layout>
+</div>
+
+@endsection
+

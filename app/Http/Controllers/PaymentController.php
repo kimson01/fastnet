@@ -2,13 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-
-use App\Models\Payment;
 use App\Models\Customer;
+use App\Models\Invoice;
+use App\Models\MpesaTransaction;
 use App\Models\Package;
+use App\Models\Payment;
 use App\Models\Voucher;
 use App\Services\MikroTikService;
+use Exception;
+use Illuminate\Database\QueryException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use RuntimeException;
+
 class PaymentController extends Controller
 {
     /**
@@ -16,11 +22,45 @@ class PaymentController extends Controller
      */
     public function index()
     {
-        $payments = Payment::latest()->get();
+        $totalPayments = Payment::count();
+        $totalRevenue = Payment::sum('amount');
+        $mpesaPayments = Payment::where('payment_method', 'mpesa')->count();
+
+        $payments = Payment::with([
+
+            'customer',
+            'package',
+            'voucher'
+
+        ])->latest()
+            ->paginate(20)
+            ->withQueryString();
+
+        /*
+        |--------------------------------------------------------------------------
+        | MODAL DATA
+        |--------------------------------------------------------------------------
+        */
+
+        $customers = Customer::all();
+
+        $packages = Package::all();
 
         return view(
+
             'admin.payments.index',
-            compact('payments')
+
+            compact(
+
+                'payments',
+                'customers',
+                'packages',
+                'totalPayments',
+                'totalRevenue',
+                'mpesaPayments'
+
+            )
+
         );
     }
 
@@ -28,321 +68,616 @@ class PaymentController extends Controller
      * Payment form
      */
     public function create()
-{
-    $customers = Customer::all();
+    {
+        $customers = Customer::all();
 
-    $packages = Package::all();
+        $packages = Package::all();
 
-    return view(
+        return view(
 
-        'admin.payments.create',
+            'admin.payments.create',
 
-        compact(
+            compact(
 
-            'customers',
+                'customers',
 
-            'packages'
-        )
-    );
-}
+                'packages'
+            )
+        );
+    }
 
     /**
      * Store payment
      */
-  public function store(Request $request)
-{
-    /**
-     * VALIDATION
-     */
-
-    $request->validate([
-
-        'package_id' =>
-            'required|exists:packages,id',
-
-        'payment_method' =>
-            'required',
-
-    ]);
-
-    /**
-     * GET PACKAGE
-     */
-
-    $package = Package::findOrFail(
-        $request->package_id
-    );
-
-    /**
-     * GENERATE VOUCHER CODE
-     */
-
-    $code = 'FAST' .
-        strtoupper(substr(uniqid(), -6));
-
-    /**
-     * DURATION
-     */
-
-    $duration =
-        $package->duration_hours . 'h';
-
-    /**
-     * GENERATE TRANSACTION CODE
-     */
-
-    $transactionCode =
-
-        $request->transaction_code
-
-        ??
-
-        'TXN' . strtoupper(substr(uniqid(), -6));
-
-    /**
-     * CREATE VOUCHER
-     */
-
-    $voucher = Voucher::create([
-
-        'customer_id' =>
-            $request->customer_id,
-
-        'package_id' =>
-            $package->id,
-
-        'code' =>
-            $code,
-
-        'status' =>
-            'unused',
-
-        'expires_at' =>
-            now()->addHours(
-                $package->duration_hours
-            ),
-    ]);
-
-    /**
-     * PUSH TO MIKROTIK
-     */
-
-    $mikrotik = new MikroTikService();
-
-    $mikrotik->createVoucher(
-
-        $code,
-
-        $package->mikrotik_profile,
-
-        $duration
-    );
-
-    /**
-     * CREATE PAYMENT
-     */
-
-    $payment = Payment::create([
-
-        'customer_id' =>
-            $request->customer_id,
-
-        'package_id' =>
-            $package->id,
-
-        'voucher_id' =>
-            $voucher->id,
-
-        'amount' =>
-            $package->price,
-
-        'payment_method' =>
-            $request->payment_method,
-
-        'transaction_code' =>
-            $transactionCode,
-
-        'status' =>
-            'completed',
-    ]);
-
-    /**
-     * OPTIONAL:
-     * SAVE M-PESA TRANSACTION
-     */
-
-    if(
-        $request->payment_method == 'mpesa'
-    )
+    public function store(Request $request)
     {
-        \App\Models\MpesaTransaction::create([
+        /*
+        |--------------------------------------------------------------------------
+        | VALIDATION
+        |--------------------------------------------------------------------------
+        */
 
-            'phone' =>
-                $request->phone,
+        $request->validate([
 
-            'transaction_code' =>
-                $transactionCode,
-
-            'amount' =>
-                $package->price,
+            'customer_id' =>
+                'nullable|exists:customers,id',
 
             'package_id' =>
-                $package->id,
+                'required|exists:packages,id',
 
-            'voucher_id' =>
-                $voucher->id,
+            'amount' =>
+                'required|numeric|min:0',
+
+            'payment_method' =>
+                'required',
 
             'status' =>
-                'completed',
+                'nullable|in:pending,completed,failed,reversed,refunded,paid',
+
         ]);
+
+        $package = Package::findOrFail(
+            $request->package_id
+        );
+
+        $transactionCode = $this->transactionCodeFromRequest(
+            $request,
+            'TXN'
+        );
+
+        if (
+            Payment::where(
+                'transaction_code',
+                $transactionCode
+            )->exists()
+        ) {
+            logActivity(
+                'Duplicate Payment Attempt',
+                'Duplicate transaction code rejected: ' . $transactionCode
+            );
+
+            return back()
+                ->withInput()
+                ->with(
+                    'error',
+                    'This transaction has already been processed.'
+                );
+        }
+
+        DB::beginTransaction();
+
+        try {
+            $code = $this->generateVoucherCode();
+
+            $voucher = Voucher::create([
+
+                'customer_id' =>
+                    $request->customer_id,
+
+                'package_id' =>
+                    $package->id,
+
+                'code' =>
+                    $code,
+
+                'status' =>
+                    'unused',
+
+                'expires_at' =>
+                    now()->addHours(
+                        $package->duration_hours
+                    ),
+
+                'mikrotik_synced' =>
+                    false,
+
+                'sync_status' =>
+                    'pending',
+
+                'sync_error' =>
+                    null,
+            ]);
+
+            $payment = Payment::create([
+
+                'customer_id' =>
+                    $request->customer_id,
+
+                'package_id' =>
+                    $package->id,
+
+                'voucher_id' =>
+                    $voucher->id,
+
+                'amount' =>
+                    $request->amount,
+
+                'payment_method' =>
+                    $request->payment_method,
+
+                'transaction_code' =>
+                    $transactionCode,
+
+                'status' =>
+                    $this->normalizePaymentStatus(
+                        $request->status,
+                        'completed'
+                    ),
+            ]);
+
+            if (
+                $request->payment_method == 'mpesa'
+            ) {
+                MpesaTransaction::create([
+
+                    'phone' =>
+                        optional($payment->customer)->phone,
+
+                    'transaction_code' =>
+                        $transactionCode,
+
+                    'amount' =>
+                        $request->amount,
+
+                    'package_id' =>
+                        $package->id,
+
+                    'voucher_id' =>
+                        $voucher->id,
+
+                    'status' =>
+                        'completed',
+                ]);
+            }
+
+            Invoice::create([
+
+                'customer_id' =>
+                    $request->customer_id,
+
+                'payment_id' =>
+                    $payment->id,
+
+                'invoice_number' =>
+                    'INV-' . strtoupper(uniqid()),
+
+                'amount' =>
+                    $request->amount,
+
+                'status' =>
+                    'paid',
+
+                'due_date' =>
+                    now()->addDays(7),
+
+                'description' =>
+                    'Internet subscription payment'
+
+            ]);
+
+            $this->syncVoucherToMikroTik(
+                $voucher,
+                $package
+            );
+
+            logActivity(
+
+                'Payment Recorded',
+
+                'Generated voucher: ' . $code
+            );
+
+            DB::commit();
+
+            return redirect(
+
+                '/admin/payments'
+
+            )->with(
+
+                'success',
+
+                'Payment processed successfully'
+            );
+        } catch (QueryException $e) {
+            DB::rollBack();
+
+            if (
+                $this->isDuplicateTransactionException($e)
+            ) {
+                $this->logPaymentFailure(
+                    'Duplicate Payment Attempt',
+                    'Duplicate transaction code rejected by database: ' .
+                    $transactionCode
+                );
+
+                return back()
+                    ->withInput()
+                    ->with(
+                        'error',
+                        'This transaction has already been processed.'
+                    );
+            }
+
+            $this->logPaymentFailure(
+                'Payment Failed',
+                'Payment rollback for transaction ' .
+                $transactionCode .
+                ': ' .
+                $e->getMessage()
+            );
+
+            return back()
+                ->withInput()
+                ->with(
+                    'error',
+                    'Payment could not be processed. Please try again.'
+                );
+        } catch (Exception $e) {
+            DB::rollBack();
+
+            $this->logPaymentFailure(
+                'Payment Failed',
+                'Payment rollback for transaction ' .
+                $transactionCode .
+                ': ' .
+                $e->getMessage()
+            );
+
+            return back()
+                ->withInput()
+                ->with(
+                    'error',
+                    'Payment could not be processed. Please try again.'
+                );
+        }
     }
 
-    /**
-     * ACTIVITY LOG
-     */
+    public function hotspotPayment(Request $request)
+    {
+        /*
+        |--------------------------------------------------------------------------
+        | VALIDATION
+        |--------------------------------------------------------------------------
+        */
 
-    logActivity(
+        $request->validate([
 
-        'Payment Recorded',
+            'package_id' =>
+                'required|exists:packages,id',
 
-        'Generated voucher: ' . $code
-    );
+            'phone' =>
+                'required',
+        ]);
 
-    return redirect(
+        $package = Package::findOrFail(
+            $request->package_id
+        );
 
-        '/admin/payments'
+        $transactionCode = $this->transactionCodeFromRequest(
+            $request,
+            'SIM'
+        );
 
-    )->with(
+        if (
+            Payment::where(
+                'transaction_code',
+                $transactionCode
+            )->exists()
+        ) {
+            logActivity(
+                'Duplicate Hotspot Payment Attempt',
+                'Duplicate transaction code rejected: ' . $transactionCode
+            );
 
-        'success',
+            return response()->json([
 
-        'Payment processed successfully'
-    );
-}
-public function hotspotPayment(Request $request)
-{
-    /**
-     * VALIDATE
-     */
+                'success' =>
+                    false,
 
-    $request->validate([
+                'message' =>
+                    'This transaction has already been processed.',
 
-        'package_id' =>
-            'required|exists:packages,id',
+            ], 409);
+        }
 
-        'phone' =>
-            'required',
-    ]);
+        DB::beginTransaction();
 
-    /**
-     * GET PACKAGE
-     */
+        try {
+            $code = $this->generateVoucherCode();
 
-    $package = Package::findOrFail(
-        $request->package_id
-    );
+            $voucher = Voucher::create([
 
-    /**
-     * GENERATE VOUCHER
-     */
+                'package_id' =>
+                    $package->id,
 
-    $code = 'FAST' .
+                'phone' =>
+                    $request->phone,
 
-        strtoupper(substr(uniqid(), -6));
+                'code' =>
+                    $code,
 
-    /**
-     * DURATION
-     */
+                'status' =>
+                    'unused',
 
-    $duration =
-        $package->duration_hours . 'h';
+                'expires_at' =>
+                    now()->addHours(
+                        $package->duration_hours
+                    ),
 
-    /**
-     * CREATE VOUCHER
-     */
+                'mikrotik_synced' =>
+                    false,
 
-    $voucher = Voucher::create([
+                'sync_status' =>
+                    'pending',
 
-        'package_id' =>
-            $package->id,
+                'sync_error' =>
+                    null,
+            ]);
 
-        'code' =>
-            $code,
+            $payment = Payment::create([
 
-        'status' =>
-            'unused',
+                'package_id' =>
+                    $package->id,
 
-        'expires_at' =>
-            now()->addHours(
-                $package->duration_hours
-            ),
-    ]);
+                'voucher_id' =>
+                    $voucher->id,
 
-    /**
-     * PUSH TO MIKROTIK
-     */
+                'amount' =>
+                    $package->price,
 
-    $mikrotik = new MikroTikService();
+                'payment_method' =>
+                    'mpesa',
 
-    $mikrotik->createVoucher(
+                'transaction_code' =>
+                    $transactionCode,
 
-        $code,
+                'status' =>
+                    'completed',
+            ]);
 
-        $package->mikrotik_profile,
+            Invoice::create([
 
-        $duration
-    );
+                'customer_id' =>
+                    null,
 
-    /**
-     * CREATE PAYMENT
-     */
+                'payment_id' =>
+                    $payment->id,
 
-    Payment::create([
+                'invoice_number' =>
+                    'INV-' . strtoupper(uniqid()),
 
-        'package_id' =>
-            $package->id,
+                'amount' =>
+                    $package->price,
 
-        'voucher_id' =>
-            $voucher->id,
+                'status' =>
+                    'paid',
 
-        'amount' =>
-            $package->price,
+                'due_date' =>
+                    now()->addDays(7),
 
-        'payment_method' =>
-            'mpesa',
+                'description' =>
+                    'Hotspot voucher payment'
 
-        'transaction_code' =>
-            'SIM' .
-            strtoupper(substr(uniqid(), -6)),
+            ]);
 
-        'status' =>
-            'completed',
-    ]);
+            $this->syncVoucherToMikroTik(
+                $voucher,
+                $package
+            );
 
-    /**
-     * LOG
-     */
+            logActivity(
 
-    logActivity(
+                'Hotspot Payment',
 
-        'Hotspot Payment',
+                'Generated hotspot voucher: ' . $code
+            );
 
-        'Generated hotspot voucher: ' . $code
-    );
+            DB::commit();
 
-    /**
-     * RESPONSE
-     */
+            return response()->json([
 
-    return response()->json([
+                'success' =>
+                    true,
 
-        'success' => true,
+                'voucher' =>
+                    $code,
 
-        'voucher' => $code,
+                'username' =>
+                    $code,
 
-        'username' => $code,
+                'password' =>
+                    $code,
+            ]);
+        } catch (QueryException $e) {
+            DB::rollBack();
 
-        'password' => $code,
-    ]);
-}
+            if (
+                $this->isDuplicateTransactionException($e)
+            ) {
+                $this->logPaymentFailure(
+                    'Duplicate Hotspot Payment Attempt',
+                    'Duplicate transaction code rejected by database: ' .
+                    $transactionCode
+                );
+
+                return response()->json([
+
+                    'success' =>
+                        false,
+
+                    'message' =>
+                        'This transaction has already been processed.',
+
+                ], 409);
+            }
+
+            $this->logPaymentFailure(
+                'Hotspot Payment Failed',
+                'Hotspot payment rollback for transaction ' .
+                $transactionCode .
+                ': ' .
+                $e->getMessage()
+            );
+
+            return response()->json([
+
+                'success' =>
+                    false,
+
+                'message' =>
+                    'Payment could not be processed. Please try again.',
+
+            ], 500);
+        } catch (Exception $e) {
+            DB::rollBack();
+
+            $this->logPaymentFailure(
+                'Hotspot Payment Failed',
+                'Hotspot payment rollback for transaction ' .
+                $transactionCode .
+                ': ' .
+                $e->getMessage()
+            );
+
+            return response()->json([
+
+                'success' =>
+                    false,
+
+                'message' =>
+                    'Payment could not be processed. Please try again.',
+
+            ], 500);
+        }
+    }
+
+    protected function syncVoucherToMikroTik(
+        Voucher $voucher,
+        Package $package
+    ): void {
+        try {
+            $mikrotik = new MikroTikService();
+
+            if (
+                ! $mikrotik->connected()
+            ) {
+                throw new RuntimeException(
+                    'MikroTik router is offline or unreachable'
+                );
+            }
+
+            $mikrotik->createVoucher(
+
+                $voucher->code,
+
+                $package->mikrotik_profile,
+
+                $package->duration_hours . 'h'
+            );
+
+            $voucher->update([
+
+                'mikrotik_synced' =>
+                    true,
+
+                'sync_status' =>
+                    'synced',
+
+                'sync_error' =>
+                    null,
+            ]);
+        } catch (Exception $e) {
+            $voucher->update([
+
+                'mikrotik_synced' =>
+                    false,
+
+                'sync_status' =>
+                    'failed',
+
+                'sync_error' =>
+                    $e->getMessage(),
+            ]);
+
+            logActivity(
+                'MikroTik Voucher Sync Failed',
+                'Voucher ' .
+                $voucher->code .
+                ' sync failed: ' .
+                $e->getMessage()
+            );
+        }
+    }
+
+    protected function transactionCodeFromRequest(
+        Request $request,
+        string $prefix
+    ): string {
+        return $request->transaction_code
+            ?? $request->reference
+            ?? $prefix . strtoupper(substr(uniqid(), -6));
+    }
+
+    protected function generateVoucherCode(): string
+    {
+        do {
+            $code = 'FAST' . strtoupper(substr(uniqid(), -6));
+        } while (
+            Voucher::where(
+                'code',
+                $code
+            )->exists()
+        );
+
+        return $code;
+    }
+
+    protected function normalizePaymentStatus(
+        ?string $status,
+        string $default
+    ): string {
+        if (
+            $status === 'paid'
+        ) {
+            return 'completed';
+        }
+
+        return $status ?: $default;
+    }
+
+    protected function isDuplicateTransactionException(
+        QueryException $e
+    ): bool {
+        $message = $e->getMessage();
+
+        return (
+            in_array(
+                (string) $e->getCode(),
+                [
+                    '23000',
+                    '23505',
+                ],
+                true
+            ) &&
+            (
+                str_contains($message, 'payments_transaction_code_unique') ||
+                str_contains($message, 'transaction_code')
+            )
+        );
+    }
+
+    protected function logPaymentFailure(
+        string $action,
+        string $description
+    ): void {
+        try {
+            logActivity(
+                $action,
+                $description
+            );
+        } catch (Exception $e) {
+            report($e);
+        }
+    }
 }

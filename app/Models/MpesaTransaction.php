@@ -16,6 +16,8 @@ class MpesaTransaction extends Model
 
         'status',
 
+        'package_id',
+
         'voucher_id',
 
         'customer_id',

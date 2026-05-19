@@ -7,9 +7,11 @@ use App\Models\Customer;
 
 class CheckoutController extends Controller
 {
-    public function index()
+public function index()
 {
-    $packages = Package::latest()->get();
+    $packages = Package::latest()
+        ->paginate(12)
+        ->withQueryString();
 
     return view(
 
