@@ -190,11 +190,7 @@
 
                         <td>
 
-                            <span class="badge bg-secondary rounded-pill px-3 py-2">
-
-                                #{{ $payment->id }}
-
-                            </span>
+                            {{ $payment->id }}
 
                         </td>
 

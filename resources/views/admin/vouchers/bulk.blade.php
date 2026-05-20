@@ -75,7 +75,7 @@
 
                 </div>
 
-                <button class="btn btn-success">
+                <button class="btn btn-success rounded-3">
 
                     Generate Bulk Vouchers
 

@@ -25,10 +25,12 @@ class Payment extends Model
         'customer_id',
 
         'package_id',
-        
+
          'phone',
 
         'voucher_id',
+
+        'invoice_id',
 
         'amount',
 
@@ -57,6 +59,13 @@ class Payment extends Model
     {
         return $this->belongsTo(
             Voucher::class
+        );
+    }
+
+    public function invoice()
+    {
+        return $this->belongsTo(
+            Invoice::class
         );
     }
 }

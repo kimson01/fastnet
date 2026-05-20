@@ -74,16 +74,28 @@ class Customer extends Model
     | VOUCHERS
     |--------------------------------------------------------------------------
     */
-public function invoices()
-{
-    return $this->hasMany(
-        Invoice::class
-    );
-}
     public function vouchers()
     {
         return $this->hasMany(
             Voucher::class
         );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | INVOICES (PPPoE only)
+    |--------------------------------------------------------------------------
+    */
+    public function invoices()
+    {
+        return $this->hasMany(
+            Invoice::class,
+            'pppoe_customer_id'
+        );
+    }
+
+    public function pppoeInvoices()
+    {
+        return $this->invoices();
     }
 }

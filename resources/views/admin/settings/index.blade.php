@@ -1,9 +1,29 @@
 @extends('admin.layouts.app')
 
 @section('content')
-<div class="container-fluid py-4">
+<div class="container-fluid">
 
-    <div class="alert alert-dark border border-secondary rounded-4 mb-4">
+    <!-- PAGE HEADER -->
+
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+
+        <div>
+
+            <h2 class="fw-bold text-white mb-1">
+                System Settings
+            </h2>
+
+            <p class="text-secondary mb-0">
+                Configure FastNet core services and MikroTik integration
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- ROUTER STATUS ALERT -->
+
+    <div class="card-custom mb-4">
 
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
 
@@ -21,13 +41,13 @@
 
             @if($routerOnline)
 
-                <span class="badge bg-success px-3 py-2 align-self-start align-self-md-center">
+                <span class="badge bg-success rounded-pill px-3 py-2">
                     ONLINE
                 </span>
 
             @else
 
-                <span class="badge bg-danger px-3 py-2 align-self-start align-self-md-center">
+                <span class="badge bg-danger rounded-pill px-3 py-2">
                     OFFLINE
                 </span>
 
@@ -39,203 +59,183 @@
 
     @if(session('success'))
 
-        <div class="alert alert-success rounded-3">
-            {{ session('success') }}
-        </div>
+    <div class="alert alert-success border-0 rounded-4 shadow-sm mb-4">
+        {{ session('success') }}
+    </div>
 
-    @endif
+@endif
 
-    <div class="card bg-dark border-0 shadow-lg rounded-4 mb-4">
+    <!-- STATS CARDS -->
 
-        <div class="card-body p-4">
+    <div class="row g-4 mb-4">
 
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div class="col-sm-6 col-xl-3">
 
-                <div>
-
-                    <h3 class="fw-bold text-white mb-1">
-                        System Settings
-                    </h3>
-
-                    <p class="text-secondary mb-0">
-                        Configure FastNet core services
-                    </p>
-
-                </div>
-
-            </div>
-
-            <div class="row g-4 mb-4">
-
-                <div class="col-sm-6 col-xl-3">
-
-                    <div class="card bg-black border-secondary rounded-4 h-100">
-
-                        <div class="card-body">
-
-                            <small class="text-secondary">
-                                Router Status
-                            </small>
-
-                            <h4 class="fw-bold mt-2 mb-0">
-
-                                @if($routerOnline)
-
-                                    <span class="text-success">
-                                        ONLINE
-                                    </span>
-
-                                @else
-
-                                    <span class="text-danger">
-                                        OFFLINE
-                                    </span>
-
-                                @endif
-
-                            </h4>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <div class="col-sm-6 col-xl-3">
-
-                    <div class="card bg-black border-secondary rounded-4 h-100">
-
-                        <div class="card-body">
-
-                            <small class="text-secondary">
-                                PPPoE Customers
-                            </small>
-
-                            <h4 class="fw-bold text-info mt-2 mb-0">
-                                {{ $totalCustomers }}
-                            </h4>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <div class="col-sm-6 col-xl-3">
-
-                    <div class="card bg-black border-secondary rounded-4 h-100">
-
-                        <div class="card-body">
-
-                            <small class="text-secondary">
-                                Hotspot Vouchers
-                            </small>
-
-                            <h4 class="fw-bold text-warning mt-2 mb-0">
-                                {{ $totalVouchers }}
-                            </h4>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <div class="col-sm-6 col-xl-3">
-
-                    <div class="card bg-black border-danger rounded-4 h-100">
-
-                        <div class="card-body">
-
-                            <small class="text-secondary">
-                                Failed Syncs
-                            </small>
-
-                            <h4 class="fw-bold text-danger mt-2 mb-0">
-                                {{ $failedCustomers + $failedVouchers }}
-                            </h4>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            <div class="card bg-black border-danger rounded-4 mb-4">
+            <div class="card-custom h-100">
 
                 <div class="card-body">
 
-                    <h5 class="text-danger fw-bold mb-4">
-                        Sync Health
-                    </h5>
+                    <small class="text-secondary d-block mb-2">
+                        Router Status
+                    </small>
 
-                    <div class="row g-3">
+                    <h4 class="fw-bold mt-2 mb-0">
 
-                        <div class="col-sm-6 col-xl-3">
+                        @if($routerOnline)
 
-                            <div class="p-3 rounded-3 bg-dark h-100">
+                            <span class="text-success">
+                                ONLINE
+                            </span>
 
-                                <small class="text-secondary">
-                                    Failed PPPoE
-                                </small>
+                        @else
 
-                                <h3 class="text-danger fw-bold mt-2 mb-0">
-                                    {{ $failedCustomers }}
-                                </h3>
+                            <span class="text-danger">
+                                OFFLINE
+                            </span>
 
-                            </div>
+                        @endif
 
-                        </div>
+                    </h4>
 
-                        <div class="col-sm-6 col-xl-3">
+                </div>
 
-                            <div class="p-3 rounded-3 bg-dark h-100">
+            </div>
 
-                                <small class="text-secondary">
-                                    Failed Vouchers
-                                </small>
+        </div>
 
-                                <h3 class="text-danger fw-bold mt-2 mb-0">
-                                    {{ $failedVouchers }}
-                                </h3>
+        <div class="col-sm-6 col-xl-3">
 
-                            </div>
+            <div class="card-custom h-100">
 
-                        </div>
+                <div class="card-body">
 
-                        <div class="col-sm-6 col-xl-3">
+                    <small class="text-secondary d-block mb-2">
+                        PPPoE Customers
+                    </small>
 
-                            <div class="p-3 rounded-3 bg-dark h-100">
+                    <h4 class="fw-bold text-info mt-2 mb-0">
+                        {{ $totalCustomers }}
+                    </h4>
 
-                                <small class="text-secondary">
-                                    Pending PPPoE
-                                </small>
+                </div>
 
-                                <h3 class="text-warning fw-bold mt-2 mb-0">
-                                    {{ $pendingCustomers }}
-                                </h3>
+            </div>
 
-                            </div>
+        </div>
 
-                        </div>
+        <div class="col-sm-6 col-xl-3">
 
-                        <div class="col-sm-6 col-xl-3">
+            <div class="card-custom h-100">
 
-                            <div class="p-3 rounded-3 bg-dark h-100">
+                <div class="card-body">
 
-                                <small class="text-secondary">
-                                    Pending Vouchers
-                                </small>
+                    <small class="text-secondary d-block mb-2">
+                        Hotspot Vouchers
+                    </small>
 
-                                <h3 class="text-warning fw-bold mt-2 mb-0">
-                                    {{ $pendingVouchers }}
-                                </h3>
+                    <h4 class="fw-bold text-warning mt-2 mb-0">
+                        {{ $totalVouchers }}
+                    </h4>
 
-                            </div>
+                </div>
 
-                        </div>
+            </div>
+
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="card-custom h-100">
+
+                <div class="card-body">
+
+                    <small class="text-secondary d-block mb-2">
+                        Failed Syncs
+                    </small>
+
+                    <h4 class="fw-bold text-danger mt-2 mb-0">
+                        {{ $failedCustomers + $failedVouchers }}
+                    </h4>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- SYNC HEALTH CARD -->
+
+    <div class="card-custom mb-4">
+
+        <div class="card-body">
+
+            <h5 class="text-danger fw-bold mb-4">
+                Sync Health
+            </h5>
+
+            <div class="row g-3">
+
+                <div class="col-sm-6 col-xl-3">
+
+                    <div class="p-3 rounded-3 bg-dark h-100">
+
+                        <small class="text-secondary">
+                            Failed PPPoE
+                        </small>
+
+                        <h3 class="text-danger fw-bold mt-2 mb-0">
+                            {{ $failedCustomers }}
+                        </h3>
+
+                    </div>
+
+                </div>
+
+                <div class="col-sm-6 col-xl-3">
+
+                    <div class="p-3 rounded-3 bg-dark h-100">
+
+                        <small class="text-secondary">
+                            Failed Vouchers
+                        </small>
+
+                        <h3 class="text-danger fw-bold mt-2 mb-0">
+                            {{ $failedVouchers }}
+                        </h3>
+
+                    </div>
+
+                </div>
+
+                <div class="col-sm-6 col-xl-3">
+
+                    <div class="p-3 rounded-3 bg-dark h-100">
+
+                        <small class="text-secondary">
+                            Pending PPPoE
+                        </small>
+
+                        <h3 class="text-warning fw-bold mt-2 mb-0">
+                            {{ $pendingCustomers }}
+                        </h3>
+
+                    </div>
+
+                </div>
+
+                <div class="col-sm-6 col-xl-3">
+
+                    <div class="p-3 rounded-3 bg-dark h-100">
+
+                        <small class="text-secondary">
+                            Pending Vouchers
+                        </small>
+
+                        <h3 class="text-warning fw-bold mt-2 mb-0">
+                            {{ $pendingVouchers }}
+                        </h3>
 
                     </div>
 
@@ -243,25 +243,35 @@
 
             </div>
 
-            <form method="POST" action="/admin/settings">
+        </div>
 
-                @csrf
+    </div>
 
-                <div class="row g-4">
+    <!-- SETTINGS FORM -->
 
-                    <div class="col-lg-6">
+    <div class="card-custom">
 
-                        <div class="card bg-black border-secondary rounded-4 h-100">
+        <div class="card-body">
 
-                            <div class="card-body">
+            <h5 class="text-white fw-bold mb-4">
+                Configuration
+            </h5>
 
-                                <h5 class="text-success fw-bold mb-4">
-                                    MikroTik Settings
-                                </h5>
+            <div class="row g-4 mb-4">
+
+                <div class="col-lg-6">
+
+                    <div class="card-custom h-100">
+
+                        <div class="card-body">
+
+                            <h6 class="text-success fw-bold mb-4">
+                                MikroTik Settings
+                            </h6>
 
                                 <div class="mb-3">
 
-                                    <label class="form-label text-light">
+                                    <label class="form-label text-white">
                                         Router Host
                                     </label>
 
@@ -274,7 +284,7 @@
 
                                 <div class="mb-3">
 
-                                    <label class="form-label text-light">
+                                    <label class="form-label text-white">
                                         API Username
                                     </label>
 
@@ -287,7 +297,7 @@
 
                                 <div class="mb-3">
 
-                                    <label class="form-label text-light">
+                                    <label class="form-label text-white">
                                         API Password
                                     </label>
 
@@ -300,7 +310,7 @@
 
                                 <div>
 
-                                    <label class="form-label text-light">
+                                    <label class="form-label text-white">
                                         API Port
                                     </label>
 
@@ -319,17 +329,17 @@
 
                     <div class="col-lg-6">
 
-                        <div class="card bg-black border-secondary rounded-4 h-100">
+                    <div class="card-custom h-100">
 
-                            <div class="card-body">
+                        <div class="card-body">
 
-                                <h5 class="text-info fw-bold mb-4">
-                                    Sync Settings
-                                </h5>
+                            <h6 class="text-info fw-bold mb-4">
+                                Sync Settings
+                            </h6>
 
                                 <div class="mb-3">
 
-                                    <label class="form-label text-light">
+                                    <label class="form-label text-white">
                                         Retry Attempts
                                     </label>
 
@@ -342,7 +352,7 @@
 
                                 <div class="mb-3">
 
-                                    <label class="form-label text-light">
+                                    <label class="form-label text-white">
                                         Retry Delay (seconds)
                                     </label>
 
@@ -355,7 +365,7 @@
 
                                 <div class="mb-3">
 
-                                    <label class="form-label text-light">
+                                    <label class="form-label text-white">
                                         Cache Duration (minutes)
                                     </label>
 
@@ -410,7 +420,7 @@
 
                                 <div>
 
-                                    <label class="form-label text-light">
+                                    <label class="form-label text-white">
                                         Sync Chunk Size
                                     </label>
 
@@ -429,13 +439,13 @@
 
                     <div class="col-lg-6">
 
-                        <div class="card bg-black border-danger rounded-4 h-100">
+                    <div class="card-custom h-100">
 
-                            <div class="card-body">
+                        <div class="card-body">
 
-                                <h5 class="text-danger fw-bold mb-4">
-                                    Emergency Controls
-                                </h5>
+                            <h6 class="text-danger fw-bold mb-4">
+                                Emergency Controls
+                            </h6>
 
                                 <div class="form-check form-switch mb-3">
 
@@ -501,17 +511,17 @@
 
                     <div class="col-lg-6">
 
-                        <div class="card bg-black border-warning rounded-4 h-100">
+                    <div class="card-custom h-100">
 
-                            <div class="card-body">
+                        <div class="card-body">
 
-                                <h5 class="text-warning fw-bold mb-4">
-                                    Router Health
-                                </h5>
+                            <h6 class="text-warning fw-bold mb-4">
+                                Router Health
+                            </h6>
 
                                 <div class="mb-3">
 
-                                    <label class="form-label text-light">
+                                    <label class="form-label text-white">
                                         API Timeout (seconds)
                                     </label>
 
@@ -524,7 +534,7 @@
 
                                 <div class="mb-3">
 
-                                    <label class="form-label text-light">
+                                    <label class="form-label text-white">
                                         Reconnect Delay
                                     </label>
 
@@ -537,7 +547,7 @@
 
                                 <div>
 
-                                    <label class="form-label text-light">
+                                    <label class="form-label text-white">
                                         Health Check Interval
                                     </label>
 
@@ -558,7 +568,8 @@
 
                 <div class="mt-4 text-end">
 
-                    <button type="submit" class="btn btn-success px-4 rounded-3">
+                    <button type="submit" class="btn btn-success rounded-3 px-4">
+                        <i data-lucide="save" class="me-2"></i>
                         Save Settings
                     </button>
 
@@ -570,9 +581,11 @@
 
     </div>
 
-    <div class="card bg-dark border-0 shadow-lg rounded-4">
+    <!-- LIVE ACTIONS CARD -->
 
-        <div class="card-body p-4">
+    <div class="card-custom mt-4">
+
+        <div class="card-body">
 
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
 
@@ -594,41 +607,57 @@
 
                 <div class="col-sm-6 col-xl-3">
 
-                        <button type="button"
-                                class="btn btn-success w-100 rounded-3 py-3 js-confirm-action"
-                                data-action="/admin/settings/full-sync"
-                                data-method="POST"
-                                data-title="Run Full Sync"
-                                data-message="Run a full MikroTik sync now? This may take a moment."
-                                data-confirm-label="Run Full Sync"
-                                data-confirm-class="btn-success">
+    <form method="POST"
+          action="/admin/settings/full-sync">
 
-                            <i data-lucide="refresh-cw"></i>
+        @csrf
 
-                            <div class="mt-2">
-                                Full Sync
-                            </div>
+        <button type="submit"
+                class="btn btn-success w-100 rounded-3 py-3 d-flex flex-column align-items-center justify-content-center">
 
-                        </button>
+            <i data-lucide="refresh-cw"></i>
 
-                </div>
+            <span class="mt-2">Full Sync</span>
+
+        </button>
+
+    </form>
+
+</div>
 
                 <div class="col-sm-6 col-xl-3">
 
+    <form method="POST"
+          action="/admin/settings/retry-syncs">
+
+        @csrf
+
+        <button type="submit"
+                class="btn btn-info w-100 rounded-3 py-3 d-flex flex-column align-items-center justify-content-center">
+
+            <i data-lucide="rotate-ccw"></i>
+
+            <span class="mt-2">Retry Failed</span>
+
+        </button>
+
+    </form>
+
+</div>
+                <div class="col-sm-6 col-xl-3">
+
                         <button type="button"
-                                class="btn btn-warning w-100 rounded-3 py-3 text-dark js-confirm-action"
+                                class="btn btn-warning w-100 rounded-3 py-3 d-flex flex-column align-items-center justify-content-center js-confirm-action"
                                 data-action="/admin/settings/reconcile"
                                 data-method="POST"
-                                data-title="Reconcile Router"
-                                data-message="Compare FastNet records with MikroTik state and reconcile differences?"
+                                data-title="Reconcile Data"
+                                data-message="Reconcile FastNet data with MikroTik router now?"
                                 data-confirm-label="Reconcile"
                                 data-confirm-class="btn-warning">
 
-                            <i data-lucide="shield-check"></i>
+                            <i data-lucide="database"></i>
 
-                            <div class="mt-2">
-                                Reconcile Router
-                            </div>
+                            <span class="mt-2">Reconcile Data</span>
 
                         </button>
 
@@ -637,28 +666,7 @@
                 <div class="col-sm-6 col-xl-3">
 
                         <button type="button"
-                                class="btn btn-info w-100 rounded-3 py-3 text-dark js-confirm-action"
-                                data-action="/admin/settings/retry-syncs"
-                                data-method="POST"
-                                data-title="Retry Failed Syncs"
-                                data-message="Retry all failed MikroTik sync operations now?"
-                                data-confirm-label="Retry Syncs"
-                                data-confirm-class="btn-info">
-
-                            <i data-lucide="rotate-ccw"></i>
-
-                            <div class="mt-2">
-                                Retry Failed
-                            </div>
-
-                        </button>
-
-                </div>
-
-                <div class="col-sm-6 col-xl-3">
-
-                        <button type="button"
-                                class="btn btn-danger w-100 rounded-3 py-3 js-confirm-action"
+                                class="btn btn-danger w-100 rounded-3 py-3 d-flex flex-column align-items-center justify-content-center js-confirm-action"
                                 data-action="/admin/settings/clear-cache"
                                 data-method="POST"
                                 data-title="Flush Cache"
@@ -668,9 +676,7 @@
 
                             <i data-lucide="trash-2"></i>
 
-                            <div class="mt-2">
-                                Flush Cache
-                            </div>
+                            <span class="mt-2">Flush Cache</span>
 
                         </button>
 

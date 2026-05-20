@@ -212,4 +212,19 @@ public function sync($id)
 
     );
 }
+
+public function show($id)
+{
+    $customer = Customer::with([
+        'pppoePackage.bandwidthRule',
+        'invoices' => function ($query) {
+            $query->latest();
+        }
+    ])->findOrFail($id);
+
+    return view(
+        'admin.pppoe.customers.show',
+        compact('customer')
+    );
+}
 }

@@ -22,14 +22,15 @@
 
         <div class="d-flex gap-2 flex-wrap">
 
-            <a href="{{ route('bandwidth-rules.create') }}"
-               class="btn btn-success rounded-3 px-4">
+            <button class="btn btn-success rounded-3 px-4"
+                    data-bs-toggle="modal"
+                    data-bs-target="#addRuleModal">
 
                 <i data-lucide="plus"></i>
 
                 Add Rule
 
-            </a>
+            </button>
 
         </div>
 
@@ -524,111 +525,114 @@
 
                         <div class="modal-dialog modal-dialog-centered modal-lg">
 
-                            <form method="POST"
-                                  action="/admin/bandwidth-rules/{{ $rule->id }}"
-                                  class="modal-content bg-dark text-white border border-secondary rounded-4">
+                            <div class="modal-content bg-dark text-white border border-secondary rounded-4">
 
-                                @csrf
+                                <form method="POST"
+                                      action="/admin/bandwidth-rules/{{ $rule->id }}">
 
-                                @method('PUT')
+                                    @csrf
 
-                                <div class="modal-header border-secondary">
+                                    @method('PUT')
 
-                                    <h5 class="modal-title fw-bold">
-                                        Edit Bandwidth Rule
-                                    </h5>
+                                    <div class="modal-header border-secondary">
 
-                                    <button type="button"
-                                            class="btn-close btn-close-white"
-                                            data-bs-dismiss="modal">
-                                    </button>
+                                        <h5 class="modal-title fw-bold">
+                                            Edit Bandwidth Rule
+                                        </h5>
 
-                                </div>
+                                        <button type="button"
+                                                class="btn-close btn-close-white"
+                                                data-bs-dismiss="modal">
+                                        </button>
 
-                                <div class="modal-body">
+                                    </div>
 
-                                    <div class="row g-3">
+                                    <div class="modal-body">
 
-                                        <div class="col-md-6">
+                                        <div class="row g-3">
 
-                                            <label class="form-label">
-                                                Rule Name
-                                            </label>
+                                            <div class="col-md-6">
 
-                                            <input type="text"
-                                                   name="name"
-                                                   value="{{ $rule->name }}"
-                                                   class="form-control"
-                                                   required>
-
-                                        </div>
-
-                                        <div class="col-md-6">
-
-                                            <label class="form-label">
-                                                Priority
-                                            </label>
-
-                                            <input type="number"
-                                                   name="priority"
-                                                   value="{{ $rule->priority }}"
-                                                   class="form-control">
-
-                                        </div>
-
-                                        <div class="col-md-6">
-
-                                            <label class="form-label">
-                                                Upload Speed
-                                            </label>
-
-                                            <input type="text"
-                                                   name="upload_speed"
-                                                   value="{{ $rule->upload_speed }}"
-                                                   class="form-control"
-                                                   required>
-
-                                        </div>
-
-                                        <div class="col-md-6">
-
-                                            <label class="form-label">
-                                                Download Speed
-                                            </label>
-
-                                            <input type="text"
-                                                   name="download_speed"
-                                                   value="{{ $rule->download_speed }}"
-                                                   class="form-control"
-                                                   required>
-
-                                        </div>
-
-                                        <div class="col-12">
-
-                                            <label class="form-label">
-                                                Notes
-                                            </label>
-
-                                            <textarea name="notes"
-                                                      class="form-control"
-                                                      rows="3">{{ $rule->notes }}</textarea>
-
-                                        </div>
-
-                                        <div class="col-12">
-
-                                            <div class="form-check form-switch">
-
-                                                <input class="form-check-input"
-                                                       type="checkbox"
-                                                       name="is_active"
-                                                       value="1"
-                                                       {{ $rule->is_active ? 'checked' : '' }}>
-
-                                                <label class="form-check-label">
-                                                    Active
+                                                <label class="form-label">
+                                                    Rule Name
                                                 </label>
+
+                                                <input type="text"
+                                                       name="name"
+                                                       value="{{ $rule->name }}"
+                                                       class="form-control"
+                                                       required>
+
+                                            </div>
+
+                                            <div class="col-md-6">
+
+                                                <label class="form-label">
+                                                    Priority
+                                                </label>
+
+                                                <input type="number"
+                                                       name="priority"
+                                                       value="{{ $rule->priority }}"
+                                                       class="form-control">
+
+                                            </div>
+
+                                            <div class="col-md-6">
+
+                                                <label class="form-label">
+                                                    Upload Speed
+                                                </label>
+
+                                                <input type="text"
+                                                       name="upload_speed"
+                                                       value="{{ $rule->upload_speed }}"
+                                                       class="form-control"
+                                                       required>
+
+                                            </div>
+
+                                            <div class="col-md-6">
+
+                                                <label class="form-label">
+                                                    Download Speed
+                                                </label>
+
+                                                <input type="text"
+                                                       name="download_speed"
+                                                       value="{{ $rule->download_speed }}"
+                                                       class="form-control"
+                                                       required>
+
+                                            </div>
+
+                                            <div class="col-12">
+
+                                                <label class="form-label">
+                                                    Notes
+                                                </label>
+
+                                                <textarea name="notes"
+                                                          class="form-control"
+                                                          rows="3">{{ $rule->notes }}</textarea>
+
+                                            </div>
+
+                                            <div class="col-12">
+
+                                                <div class="form-check form-switch">
+
+                                                    <input class="form-check-input"
+                                                           type="checkbox"
+                                                           name="is_active"
+                                                           value="1"
+                                                           {{ $rule->is_active ? 'checked' : '' }}>
+
+                                                    <label class="form-check-label">
+                                                        Active
+                                                    </label>
+
+                                                </div>
 
                                             </div>
 
@@ -636,24 +640,24 @@
 
                                     </div>
 
-                                </div>
+                                    <div class="modal-footer border-secondary">
 
-                                <div class="modal-footer border-secondary">
+                                        <button type="button"
+                                                class="btn btn-secondary rounded-3"
+                                                data-bs-dismiss="modal">
+                                            Cancel
+                                        </button>
 
-                                    <button type="button"
-                                            class="btn btn-secondary rounded-3"
-                                            data-bs-dismiss="modal">
-                                        Cancel
-                                    </button>
+                                        <button type="submit"
+                                                class="btn btn-success rounded-3">
+                                            Save Changes
+                                        </button>
 
-                                    <button type="submit"
-                                            class="btn btn-success rounded-3">
-                                        Save Changes
-                                    </button>
+                                    </div>
 
-                                </div>
+                                </form>
 
-                            </form>
+                            </div>
 
                         </div>
 
@@ -690,5 +694,211 @@
 
 </div>
 
+<!-- ADD RULE MODAL -->
+
+<div class="modal fade"
+     id="addRuleModal"
+     tabindex="-1">
+
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+
+        <div class="modal-content bg-dark text-white border border-secondary rounded-4">
+
+            <div class="modal-header border-secondary">
+
+                <h5 class="modal-title fw-bold">
+                    Add Bandwidth Rule
+                </h5>
+
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+            <form id="addRuleForm"
+                  method="POST"
+                  action="/admin/bandwidth-rules">
+
+                @csrf
+
+                <div class="modal-body">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Rule Name <span class="text-danger">*</span>
+                            </label>
+
+                            <input type="text"
+                                   name="name"
+                                   class="form-control"
+                                   required
+                                   placeholder="Enter rule name">
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Priority
+                            </label>
+
+                            <input type="number"
+                                   name="priority"
+                                   class="form-control"
+                                   value="8">
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Upload Speed <span class="text-danger">*</span>
+                            </label>
+
+                            <input type="text"
+                                   name="upload_speed"
+                                   id="upload_speed"
+                                   class="form-control"
+                                   placeholder="5M"
+                                   onkeyup="updateRate()"
+                                   required>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Download Speed <span class="text-danger">*</span>
+                            </label>
+
+                            <input type="text"
+                                   name="download_speed"
+                                   id="download_speed"
+                                   class="form-control"
+                                   placeholder="10M"
+                                   onkeyup="updateRate()"
+                                   required>
+
+                        </div>
+
+                        <div class="col-12">
+
+                            <label class="form-label">
+                                MikroTik Rate
+                            </label>
+
+                            <input type="text"
+                                   id="mikrotik_rate"
+                                   name="mikrotik_rate"
+                                   class="form-control"
+                                   readonly
+                                   placeholder="Auto-generated">
+
+                        </div>
+
+                        <div class="col-12">
+
+                            <label class="form-label">
+                                Notes
+                            </label>
+
+                            <textarea name="notes"
+                                      class="form-control"
+                                      rows="3"
+                                      placeholder="Additional notes..."></textarea>
+
+                        </div>
+
+                        <div class="col-12">
+
+                            <div class="form-check form-switch">
+
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       name="is_active"
+                                       value="1"
+                                       checked>
+
+                                <label class="form-check-label">
+                                    Active
+                                </label>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer border-secondary">
+
+                    <button type="button"
+                            class="btn btn-secondary rounded-3"
+                            data-bs-dismiss="modal">
+
+                        Cancel
+
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-success rounded-3">
+
+                        Save Rule
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- JAVASCRIPT -->
+
+<script>
+function updateRate()
+{
+    let up = document.getElementById('upload_speed').value;
+    let down = document.getElementById('download_speed').value;
+
+    document.getElementById('mikrotik_rate').value = up + '/' + down;
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Add form submission
+    document.getElementById('addRuleForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const formData = new FormData(this);
+
+        fetch(this.action, {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                bootstrap.Modal.getInstance(document.getElementById('addRuleModal')).hide();
+                location.reload();
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    });
+});
+</script>
 
 @endsection

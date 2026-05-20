@@ -76,10 +76,67 @@ class PppoePackageController extends Controller
             $request->name
         );
 
-        return back()->with(
-            'success',
-            'PPPoE package created successfully'
+        return response()->json([
+            'success' => true,
+            'message' => 'PPPoE package created successfully'
+        ]);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | EDIT
+    |--------------------------------------------------------------------------
+    */
+
+    public function edit($id)
+    {
+        $package = PppoePackage::findOrFail($id);
+
+        $rules = BandwidthRule::where(
+            'is_active',
+            true
+        )->get();
+
+        return response()->json([
+            'package' => $package,
+            'rules' => $rules
+        ]);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | UPDATE
+    |--------------------------------------------------------------------------
+    */
+
+    public function update(Request $request, $id)
+    {
+        $package = PppoePackage::findOrFail($id);
+
+        $request->validate([
+            'name' => 'required',
+            'price' => 'required',
+            'validity_days' => 'required'
+        ]);
+
+        $package->update([
+            'name' => $request->name,
+            'price' => $request->price,
+            'bandwidth_rule_id' => $request->bandwidth_rule_id,
+            'mikrotik_profile' => $request->mikrotik_profile,
+            'validity_days' => $request->validity_days
+        ]);
+
+        logActivity(
+            'PPPoE Package Updated',
+            'Updated PPPoE package: ' .
+            $package->name
         );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'PPPoE package updated successfully'
+        ]);
     }
 
     /*

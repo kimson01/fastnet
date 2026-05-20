@@ -198,11 +198,23 @@
 
                                 <!-- VIEW -->
 
-                                <button class="btn btn-sm btn-primary rounded-3"
+                                <button class="btn btn-sm btn-primary rounded-3 action-btn"
                                         data-bs-toggle="modal"
                                         data-bs-target="#packageModal{{ $package->id }}">
 
                                     <i data-lucide="eye"></i>
+
+                                </button>
+
+                                <!-- EDIT -->
+
+                                <button type="button"
+                                        class="btn btn-sm btn-warning rounded-3 action-btn"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#editPackageModal"
+                                        data-package-id="{{ $package->id }}">
+
+                                    <i data-lucide="pencil"></i>
 
                                 </button>
 
@@ -409,5 +421,392 @@
 
 </div>
 
+<!-- VIEW MODALS -->
+
+@foreach($packages as $package)
+
+<div class="modal fade"
+     id="packageModal{{ $package->id }}"
+     tabindex="-1">
+
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+
+        <div class="modal-content bg-dark text-white border border-secondary rounded-4">
+
+            <div class="modal-header border-secondary">
+
+                <h5 class="modal-title fw-bold">
+                    PPPoE Package Details
+                </h5>
+
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+
+                        <div class="card-custom">
+
+                            <small class="text-secondary d-block mb-2">
+                                PACKAGE
+                            </small>
+
+                            <h5 class="fw-bold text-white mb-0">
+                                {{ $package->name }}
+                            </h5>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <div class="card-custom">
+
+                            <small class="text-secondary d-block mb-2">
+                                PRICE
+                            </small>
+
+                            <h5 class="fw-bold text-success mb-0">
+                                KES {{ number_format($package->price) }}
+                            </h5>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <div class="card-custom">
+
+                            <small class="text-secondary d-block mb-2">
+                                SPEED
+                            </small>
+
+                            <span class="badge bg-success rounded-pill px-3 py-2">
+                                {{ optional($package->bandwidthRule)->mikrotik_rate }}
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <div class="card-custom">
+
+                            <small class="text-secondary d-block mb-2">
+                                VALIDITY
+                            </small>
+
+                            <span class="text-warning fw-semibold">
+                                {{ $package->validity_days }} Days
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <div class="card-custom">
+
+                            <small class="text-secondary d-block mb-2">
+                                MIKROTIK PROFILE
+                            </small>
+
+                            <span class="text-info">
+                                {{ $package->mikrotik_profile }}
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <div class="card-custom">
+
+                            <small class="text-secondary d-block mb-2">
+                                STATUS
+                            </small>
+
+                            @if($package->is_active)
+
+                                <span class="badge bg-success rounded-pill px-3 py-2">
+                                    Active
+                                </span>
+
+                            @else
+
+                                <span class="badge bg-danger rounded-pill px-3 py-2">
+                                    Disabled
+                                </span>
+
+                            @endif
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="modal-footer border-secondary">
+
+                <button type="button"
+                        class="btn btn-secondary rounded-3"
+                        data-bs-dismiss="modal">
+                    Close
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@endforeach
+
+<!-- EDIT PACKAGE MODAL -->
+
+<div class="modal fade"
+     id="editPackageModal"
+     tabindex="-1">
+
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+
+        <div class="modal-content bg-dark text-white border border-secondary rounded-4">
+
+            <div class="modal-header border-secondary">
+
+                <h5 class="modal-title fw-bold">
+                    Edit PPPoE Package
+                </h5>
+
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+            <form id="editPackageForm"
+                  method="POST">
+
+                @csrf
+                @method('PUT')
+
+                <div class="modal-body">
+
+                    <div class="row g-3">
+
+                        <!-- NAME -->
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Package Name
+                            </label>
+
+                            <input type="text"
+                                   id="edit_name"
+                                   name="name"
+                                   class="form-control"
+                                   required>
+
+                        </div>
+
+                        <!-- PRICE -->
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Price
+                            </label>
+
+                            <input type="number"
+                                   id="edit_price"
+                                   name="price"
+                                   class="form-control"
+                                   required>
+
+                        </div>
+
+                        <!-- BANDWIDTH -->
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Bandwidth Rule
+                            </label>
+
+                            <select id="edit_bandwidth_rule_id"
+                                    name="bandwidth_rule_id"
+                                    class="form-select">
+
+                                <option value="">
+                                    Select Rule
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <!-- PROFILE -->
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                MikroTik Profile
+                            </label>
+
+                            <input type="text"
+                                   id="edit_mikrotik_profile"
+                                   name="mikrotik_profile"
+                                   class="form-control">
+
+                        </div>
+
+                        <!-- VALIDITY -->
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Validity Days
+                            </label>
+
+                            <input type="number"
+                                   id="edit_validity_days"
+                                   name="validity_days"
+                                   class="form-control"
+                                   required>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer border-secondary">
+
+                    <button type="button"
+                            class="btn btn-secondary rounded-3"
+                            data-bs-dismiss="modal">
+
+                        Cancel
+
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-success rounded-3">
+
+                        Update Package
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- JAVASCRIPT -->
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Edit button click handler
+    document.querySelectorAll('[data-bs-target="#editPackageModal"]').forEach(button => {
+        button.addEventListener('click', function() {
+            const packageId = this.getAttribute('data-package-id');
+
+            fetch(`/admin/pppoe/packages/${packageId}/edit`)
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('edit_name').value = data.package.name;
+                    document.getElementById('edit_price').value = data.package.price;
+                    document.getElementById('edit_mikrotik_profile').value = data.package.mikrotik_profile || '';
+                    document.getElementById('edit_validity_days').value = data.package.validity_days;
+
+                    const select = document.getElementById('edit_bandwidth_rule_id');
+                    select.innerHTML = '<option value="">Select Rule</option>';
+                    data.rules.forEach(rule => {
+                        const option = document.createElement('option');
+                        option.value = rule.id;
+                        option.textContent = rule.name;
+                        if (rule.id === data.package.bandwidth_rule_id) {
+                            option.selected = true;
+                        }
+                        select.appendChild(option);
+                    });
+
+                    document.getElementById('editPackageForm').action = `/admin/pppoe/packages/${packageId}`;
+                });
+        });
+    });
+
+    // Edit form submission
+    document.getElementById('editPackageForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const formData = new FormData(this);
+
+        fetch(this.action, {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                bootstrap.Modal.getInstance(document.getElementById('editPackageModal')).hide();
+                location.reload();
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    });
+
+    // Add form submission
+    document.querySelector('#addPackageModal form').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const formData = new FormData(this);
+
+        fetch(this.action, {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                bootstrap.Modal.getInstance(document.getElementById('addPackageModal')).hide();
+                location.reload();
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    });
+});
+</script>
 
 @endsection

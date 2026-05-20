@@ -49,12 +49,18 @@ class BandwidthRuleController extends Controller
                 $request->upload_speed . '/' . $request->download_speed,
             'priority' => $request->priority ?? 8,
             'notes' => $request->notes,
-            'is_active' => true,
+            'is_active' => $request->boolean('is_active', true),
         ]);
 
-        return redirect()
-            ->route('bandwidth-rules.index')
-            ->with('success', 'Bandwidth Rule Created Successfully');
+        logActivity(
+            'Bandwidth Rule Created',
+            'Created bandwidth rule: ' . $request->name
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Bandwidth rule created successfully'
+        ]);
     }
 
     public function update(Request $request, $id)

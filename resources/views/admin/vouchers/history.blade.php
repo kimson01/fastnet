@@ -15,7 +15,7 @@
         </h1>
 
         <a href="/admin/hotspot/history"
-           class="btn btn-primary">
+           class="btn btn-primary rounded-3">
 
             Refresh
 

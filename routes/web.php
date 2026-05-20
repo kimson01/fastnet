@@ -500,10 +500,45 @@ Route::post('/settings/clear-cache', [
 
             ]);
 
+            Route::get('/create', [
+
+                InvoiceController::class,
+                'create'
+
+            ]);
+
+            Route::post('/', [
+
+                InvoiceController::class,
+                'store'
+
+            ]);
+
             Route::get('/{id}', [
 
                 InvoiceController::class,
                 'show'
+
+            ]);
+
+            Route::get('/{id}/edit', [
+
+                InvoiceController::class,
+                'edit'
+
+            ]);
+
+            Route::put('/{id}', [
+
+                InvoiceController::class,
+                'update'
+
+            ]);
+
+            Route::delete('/{id}', [
+
+                InvoiceController::class,
+                'destroy'
 
             ]);
         });
@@ -570,6 +605,13 @@ Route::post('/settings/clear-cache', [
 
             ]);
 
+            Route::get('/customers/{id}', [
+
+                PppoeCustomerController::class,
+                'show'
+
+            ]);
+
             /*
             |--------------------------------------------------------------------------
             | PPPoE PACKAGES
@@ -587,6 +629,20 @@ Route::post('/settings/clear-cache', [
 
                 PppoePackageController::class,
                 'store'
+
+            ]);
+
+            Route::get('/packages/{id}/edit', [
+
+                PppoePackageController::class,
+                'edit'
+
+            ]);
+
+            Route::put('/packages/{id}', [
+
+                PppoePackageController::class,
+                'update'
 
             ]);
 

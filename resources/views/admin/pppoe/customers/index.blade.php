@@ -209,11 +209,7 @@
 
                         <td>
 
-                            <span class="badge bg-secondary rounded-pill px-3 py-2">
-
-                                {{ $index + 1 }}
-
-                            </span>
+                            {{ $index + 1 }}
 
                         </td>
 
@@ -372,14 +368,12 @@
 
         <!-- VIEW -->
 
-        <button type="button"
-                class="btn btn-primary btn-sm rounded-3 action-btn"
-                data-bs-toggle="modal"
-                data-bs-target="#customerModal{{ $customer->id }}">
+        <a href="/admin/pppoe/customers/{{ $customer->id }}"
+           class="btn btn-primary btn-sm rounded-3 action-btn">
 
             <i data-lucide="eye"></i>
 
-        </button>
+        </a>
 
         <!-- EDIT -->
 

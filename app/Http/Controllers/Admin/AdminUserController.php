@@ -71,14 +71,15 @@ class AdminUserController extends Controller
                 $request->role,
         ]);
 
-        return redirect(
-            '/admin/users'
-        )->with(
-
-            'success',
-
-            'Admin created successfully'
+        logActivity(
+            'Admin Created',
+            'Created admin: ' . $request->name
         );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Admin created successfully'
+        ]);
     }
 
     public function update(Request $request, $id)

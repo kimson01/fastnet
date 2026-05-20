@@ -22,14 +22,15 @@
 
         <div class="d-flex gap-2 flex-wrap">
 
-            <a href="/admin/users/create"
-               class="btn btn-success rounded-3 px-4">
+            <button class="btn btn-success rounded-3 px-4"
+                    data-bs-toggle="modal"
+                    data-bs-target="#addAdminModal">
 
                 <i data-lucide="user-plus"></i>
 
                 Add Admin
 
-            </a>
+            </button>
 
         </div>
 
@@ -606,5 +607,159 @@
 
 </div>
 
+<!-- ADD ADMIN MODAL -->
+
+<div class="modal fade"
+     id="addAdminModal"
+     tabindex="-1">
+
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+
+        <div class="modal-content bg-dark text-white border border-secondary rounded-4">
+
+            <div class="modal-header border-secondary">
+
+                <h5 class="modal-title fw-bold">
+                    Add Administrator
+                </h5>
+
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+            <form id="addAdminForm"
+                  method="POST"
+                  action="/admin/users/store">
+
+                @csrf
+
+                <div class="modal-body">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Full Name
+                            </label>
+
+                            <input type="text"
+                                   name="name"
+                                   class="form-control"
+                                   required>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Email Address
+                            </label>
+
+                            <input type="email"
+                                   name="email"
+                                   class="form-control"
+                                   required>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Password
+                            </label>
+
+                            <input type="password"
+                                   name="password"
+                                   class="form-control"
+                                   required>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Role
+                            </label>
+
+                            <select name="role"
+                                    class="form-select"
+                                    required>
+
+                                <option value="branch_admin">
+                                    Staff
+                                </option>
+
+                                <option value="super_admin">
+                                    Super Admin
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer border-secondary">
+
+                    <button type="button"
+                            class="btn btn-secondary rounded-3"
+                            data-bs-dismiss="modal">
+
+                        Cancel
+
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-success rounded-3">
+
+                        Create Admin
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- JAVASCRIPT -->
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add form submission
+    document.getElementById('addAdminForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const formData = new FormData(this);
+
+        fetch(this.action, {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                bootstrap.Modal.getInstance(document.getElementById('addAdminModal')).hide();
+                location.reload();
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    });
+});
+</script>
 
 @endsection

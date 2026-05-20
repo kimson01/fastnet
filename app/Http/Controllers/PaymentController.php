@@ -30,7 +30,8 @@ class PaymentController extends Controller
 
             'customer',
             'package',
-            'voucher'
+            'voucher',
+            'invoice'
 
         ])->latest()
             ->paginate(20)
@@ -114,6 +115,9 @@ class PaymentController extends Controller
             'status' =>
                 'nullable|in:pending,completed,failed,reversed,refunded,paid',
 
+            'invoice_id' =>
+                'nullable|exists:invoices,id',
+
         ]);
 
         $package = Package::findOrFail(
@@ -147,37 +151,6 @@ class PaymentController extends Controller
         DB::beginTransaction();
 
         try {
-            $code = $this->generateVoucherCode();
-
-            $voucher = Voucher::create([
-
-                'customer_id' =>
-                    $request->customer_id,
-
-                'package_id' =>
-                    $package->id,
-
-                'code' =>
-                    $code,
-
-                'status' =>
-                    'unused',
-
-                'expires_at' =>
-                    now()->addHours(
-                        $package->duration_hours
-                    ),
-
-                'mikrotik_synced' =>
-                    false,
-
-                'sync_status' =>
-                    'pending',
-
-                'sync_error' =>
-                    null,
-            ]);
-
             $payment = Payment::create([
 
                 'customer_id' =>
@@ -185,9 +158,6 @@ class PaymentController extends Controller
 
                 'package_id' =>
                     $package->id,
-
-                'voucher_id' =>
-                    $voucher->id,
 
                 'amount' =>
                     $request->amount,
@@ -203,69 +173,100 @@ class PaymentController extends Controller
                         $request->status,
                         'completed'
                     ),
+
+                'invoice_id' =>
+                    $request->invoice_id,
             ]);
 
-            if (
-                $request->payment_method == 'mpesa'
-            ) {
-                MpesaTransaction::create([
+            // If this is a PPPoE customer payment with an invoice, mark invoice as paid
+            if ($request->invoice_id && $payment->status === Payment::STATUS_COMPLETED) {
+                $invoice = Invoice::find($request->invoice_id);
+                if ($invoice && $invoice->status !== Invoice::STATUS_PAID) {
+                    $invoice->markAsPaid();
+                    logActivity(
+                        'Invoice Paid',
+                        'Invoice ' . $invoice->invoice_number . ' marked as paid'
+                    );
+                }
+            }
 
-                    'phone' =>
-                        optional($payment->customer)->phone,
+            // Only create voucher for hotspot payments (non-PPPoE)
+            if (!$request->invoice_id) {
+                $code = $this->generateVoucherCode();
 
-                    'transaction_code' =>
-                        $transactionCode,
+                $voucher = Voucher::create([
 
-                    'amount' =>
-                        $request->amount,
+                    'customer_id' =>
+                        $request->customer_id,
 
                     'package_id' =>
                         $package->id,
 
-                    'voucher_id' =>
-                        $voucher->id,
+                    'code' =>
+                        $code,
 
                     'status' =>
-                        'completed',
+                        'unused',
+
+                    'expires_at' =>
+                        now()->addHours(
+                            $package->duration_hours
+                        ),
+
+                    'mikrotik_synced' =>
+                        false,
+
+                    'sync_status' =>
+                        'pending',
+
+                    'sync_error' =>
+                        null,
                 ]);
+
+                $payment->update(['voucher_id' => $voucher->id]);
+
+                if (
+                    $request->payment_method == 'mpesa'
+                ) {
+                    MpesaTransaction::create([
+
+                        'phone' =>
+                            optional($payment->customer)->phone,
+
+                        'transaction_code' =>
+                            $transactionCode,
+
+                        'amount' =>
+                            $request->amount,
+
+                        'package_id' =>
+                            $package->id,
+
+                        'voucher_id' =>
+                            $voucher->id,
+
+                        'status' =>
+                            'completed',
+                    ]);
+                }
+
+                $this->syncVoucherToMikroTik(
+                    $voucher,
+                    $package
+                );
+
+                logActivity(
+
+                    'Payment Recorded',
+
+                    'Generated voucher: ' . $code
+                );
+            } else {
+                logActivity(
+                    'PPPoE Payment Recorded',
+                    'Payment recorded for invoice: ' . optional(Invoice::find($request->invoice_id))->invoice_number
+                );
             }
-
-            Invoice::create([
-
-                'customer_id' =>
-                    $request->customer_id,
-
-                'payment_id' =>
-                    $payment->id,
-
-                'invoice_number' =>
-                    'INV-' . strtoupper(uniqid()),
-
-                'amount' =>
-                    $request->amount,
-
-                'status' =>
-                    'paid',
-
-                'due_date' =>
-                    now()->addDays(7),
-
-                'description' =>
-                    'Internet subscription payment'
-
-            ]);
-
-            $this->syncVoucherToMikroTik(
-                $voucher,
-                $package
-            );
-
-            logActivity(
-
-                'Payment Recorded',
-
-                'Generated voucher: ' . $code
-            );
 
             DB::commit();
 
@@ -436,30 +437,7 @@ class PaymentController extends Controller
                     'completed',
             ]);
 
-            Invoice::create([
-
-                'customer_id' =>
-                    null,
-
-                'payment_id' =>
-                    $payment->id,
-
-                'invoice_number' =>
-                    'INV-' . strtoupper(uniqid()),
-
-                'amount' =>
-                    $package->price,
-
-                'status' =>
-                    'paid',
-
-                'due_date' =>
-                    now()->addDays(7),
-
-                'description' =>
-                    'Hotspot voucher payment'
-
-            ]);
+            // Hotspot vouchers do not create invoices - they are prepaid access
 
             $this->syncVoucherToMikroTik(
                 $voucher,
