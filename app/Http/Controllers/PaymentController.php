@@ -31,7 +31,7 @@ class PaymentController extends Controller
             'customer',
             'package',
             'voucher',
-            'invoice'
+           // 'invoice'
 
         ])->latest()
             ->paginate(20)
@@ -115,8 +115,8 @@ class PaymentController extends Controller
             'status' =>
                 'nullable|in:pending,completed,failed,reversed,refunded,paid',
 
-            'invoice_id' =>
-                'nullable|exists:invoices,id',
+            //'invoice_id' =>
+                //'nullable|exists:invoices,id',
 
         ]);
 
@@ -135,10 +135,14 @@ class PaymentController extends Controller
                 $transactionCode
             )->exists()
         ) {
-            logActivity(
-                'Duplicate Payment Attempt',
-                'Duplicate transaction code rejected: ' . $transactionCode
-            );
+            try {
+                logActivity(
+                    'Duplicate Payment Attempt',
+                    'Duplicate transaction code rejected: ' . $transactionCode
+                );
+            } catch (\Throwable $e) {
+                // Logging failed but validation should continue
+            }
 
             return back()
                 ->withInput()
@@ -159,8 +163,7 @@ class PaymentController extends Controller
                 'package_id' =>
                     $package->id,
 
-                'amount' =>
-                    $request->amount,
+                
 
                 'payment_method' =>
                     $request->payment_method,
@@ -174,8 +177,8 @@ class PaymentController extends Controller
                         'completed'
                     ),
 
-                'invoice_id' =>
-                    $request->invoice_id,
+               // 'invoice_id' =>
+                 //   $request->invoice_id,//
             ]);
 
             // If this is a PPPoE customer payment with an invoice, mark invoice as paid
@@ -183,10 +186,14 @@ class PaymentController extends Controller
                 $invoice = Invoice::find($request->invoice_id);
                 if ($invoice && $invoice->status !== Invoice::STATUS_PAID) {
                     $invoice->markAsPaid();
-                    logActivity(
-                        'Invoice Paid',
-                        'Invoice ' . $invoice->invoice_number . ' marked as paid'
-                    );
+                    try {
+                        logActivity(
+                            'Invoice Paid',
+                            'Invoice ' . $invoice->invoice_number . ' marked as paid'
+                        );
+                    } catch (\Throwable $e) {
+                        // Logging failed but payment succeeded
+                    }
                 }
             }
 
@@ -237,7 +244,7 @@ class PaymentController extends Controller
                             $transactionCode,
 
                         'amount' =>
-                            $request->amount,
+                            $amount,
 
                         'package_id' =>
                             $package->id,
@@ -249,23 +256,57 @@ class PaymentController extends Controller
                             'completed',
                     ]);
                 }
+try {
 
-                $this->syncVoucherToMikroTik(
-                    $voucher,
-                    $package
-                );
+    $this->syncVoucherToMikroTik(
+        $voucher,
+        $package
+    );
 
-                logActivity(
+    $voucher->update([
 
-                    'Payment Recorded',
+        'mikrotik_synced' => true,
 
-                    'Generated voucher: ' . $code
-                );
+        'sync_status' => 'synced',
+
+        'sync_error' => null,
+
+    ]);
+
+} catch (\Throwable $e) {
+
+    $voucher->update([
+
+        'mikrotik_synced' => false,
+
+        'sync_status' => 'failed',
+
+        'sync_error' => $e->getMessage(),
+
+    ]);
+
+    report($e);
+
+}
+                try {
+                    logActivity(
+
+                        'Payment Recorded',
+
+                        'Generated voucher: ' . $code
+                    );
+                } catch (\Throwable $e) {
+                    // Logging failed but payment succeeded
+                }
             } else {
-                logActivity(
-                    'PPPoE Payment Recorded',
-                    'Payment recorded for invoice: ' . optional(Invoice::find($request->invoice_id))->invoice_number
-                );
+                try {
+                    logActivity(
+                        'PPPoE Payment Recorded',
+                        'Payment recorded for invoice: ' . optional(Invoice::find($request->invoice_id))->invoice_number
+                    );
+                } catch (\Throwable $e) {
+                    // Logging failed but payment succeeded
+                }
             }
 
             DB::commit();
@@ -280,58 +321,21 @@ class PaymentController extends Controller
 
                 'Payment processed successfully'
             );
-        } catch (QueryException $e) {
-            DB::rollBack();
+        } 
+           
+ catch (\Throwable $e) {
 
-            if (
-                $this->isDuplicateTransactionException($e)
-            ) {
-                $this->logPaymentFailure(
-                    'Duplicate Payment Attempt',
-                    'Duplicate transaction code rejected by database: ' .
-                    $transactionCode
-                );
+    DB::rollBack();
 
-                return back()
-                    ->withInput()
-                    ->with(
-                        'error',
-                        'This transaction has already been processed.'
-                    );
-            }
+    report($e);
 
-            $this->logPaymentFailure(
-                'Payment Failed',
-                'Payment rollback for transaction ' .
-                $transactionCode .
-                ': ' .
-                $e->getMessage()
-            );
-
-            return back()
-                ->withInput()
-                ->with(
-                    'error',
-                    'Payment could not be processed. Please try again.'
-                );
-        } catch (Exception $e) {
-            DB::rollBack();
-
-            $this->logPaymentFailure(
-                'Payment Failed',
-                'Payment rollback for transaction ' .
-                $transactionCode .
-                ': ' .
-                $e->getMessage()
-            );
-
-            return back()
-                ->withInput()
-                ->with(
-                    'error',
-                    'Payment could not be processed. Please try again.'
-                );
-        }
+    return back()
+        ->withInput()
+        ->with(
+            'error',
+            $e->getMessage()
+        );
+}
     }
 
     public function hotspotPayment(Request $request)

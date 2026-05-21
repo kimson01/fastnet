@@ -322,20 +322,7 @@ public function bulkGenerate(Request $request)
     $duration
 );
     }
-$response = $mikrotik->createVoucher(
 
-    $code,
-
-    $package->mikrotik_profile,
-
-    $duration
-);
-logActivity(
-
-    'Bulk Voucher Generated',
-
-    'Generated voucher: ' . $code
-);
     return back()->with(
         'success',
         'Bulk vouchers generated successfully'

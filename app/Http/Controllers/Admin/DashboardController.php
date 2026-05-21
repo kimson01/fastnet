@@ -18,29 +18,32 @@ class DashboardController extends Controller
         $unusedVouchers = Voucher::where('status', 'unused')->count();
 
         $totalPackages = Package::count();
-$mikrotik = new MikroTikService();
 
-$activeUsers = $mikrotik->activeUsers();
+        $mikrotik = new MikroTikService();
 
-$activeSessions = count($activeUsers);
+        $activeUsers = $mikrotik->activeUsers();
+
+        $activeSessions = count($activeUsers);
+
         return view('admin.dashboard.index', compact(
             'totalVouchers',
             'usedVouchers',
             'unusedVouchers',
             'totalPackages',
             'activeSessions',
-'activeUsers',
+            'activeUsers',
         ));
     }
+
     public function disconnect($id)
-{
-    $mikrotik = new \App\Services\MikroTikService();
+    {
+        $mikrotik = new \App\Services\MikroTikService();
 
-    $mikrotik->disconnectUser($id);
+        $mikrotik->disconnectUser($id);
 
-    return back()->with(
-        'success',
-        'User disconnected successfully'
-    );
-}
+        return back()->with(
+            'success',
+            'User disconnected successfully'
+        );
+    }
 }

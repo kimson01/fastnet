@@ -257,7 +257,12 @@
                 Configuration
             </h5>
 
-            <div class="row g-4 mb-4">
+            <form method="POST"
+                  action="/admin/settings">
+
+                @csrf
+
+                <div class="row g-4 mb-4">
 
                 <div class="col-lg-6">
 

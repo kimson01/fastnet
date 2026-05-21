@@ -461,116 +461,119 @@
 
                         <div class="modal-dialog modal-dialog-centered modal-lg">
 
-                            <form method="POST"
-                                  action="/admin/users/update/{{ $admin->id }}"
-                                  class="modal-content bg-dark text-white border border-secondary rounded-4">
+                            <div class="modal-content bg-dark text-white border border-secondary rounded-4">
 
-                                @csrf
+                                <form method="POST"
+                                      action="/admin/users/update/{{ $admin->id }}">
 
-                                @method('PUT')
+                                    @csrf
 
-                                <div class="modal-header border-secondary">
+                                    @method('PUT')
 
-                                    <h5 class="modal-title fw-bold">
-                                        Edit Administrator
-                                    </h5>
+                                    <div class="modal-header border-secondary">
 
-                                    <button type="button"
-                                            class="btn-close btn-close-white"
-                                            data-bs-dismiss="modal">
-                                    </button>
+                                        <h5 class="modal-title fw-bold">
+                                            Edit Administrator
+                                        </h5>
 
-                                </div>
+                                        <button type="button"
+                                                class="btn-close btn-close-white"
+                                                data-bs-dismiss="modal">
+                                        </button>
 
-                                <div class="modal-body">
+                                    </div>
 
-                                    <div class="row g-3">
+                                    <div class="modal-body">
 
-                                        <div class="col-md-6">
+                                        <div class="row g-3">
 
-                                            <label class="form-label">
-                                                Full Name
-                                            </label>
+                                            <div class="col-md-6">
 
-                                            <input type="text"
-                                                   name="name"
-                                                   value="{{ $admin->name }}"
-                                                   class="form-control"
-                                                   required>
+                                                <label class="form-label">
+                                                    Full Name
+                                                </label>
 
-                                        </div>
+                                                <input type="text"
+                                                       name="name"
+                                                       value="{{ $admin->name }}"
+                                                       class="form-control"
+                                                       required>
 
-                                        <div class="col-md-6">
+                                            </div>
 
-                                            <label class="form-label">
-                                                Email
-                                            </label>
+                                            <div class="col-md-6">
 
-                                            <input type="email"
-                                                   name="email"
-                                                   value="{{ $admin->email }}"
-                                                   class="form-control"
-                                                   required>
+                                                <label class="form-label">
+                                                    Email
+                                                </label>
 
-                                        </div>
+                                                <input type="email"
+                                                       name="email"
+                                                       value="{{ $admin->email }}"
+                                                       class="form-control"
+                                                       required>
 
-                                        <div class="col-md-6">
+                                            </div>
 
-                                            <label class="form-label">
-                                                Role
-                                            </label>
+                                            <div class="col-md-6">
 
-                                            <select name="role"
-                                                    class="form-select"
-                                                    required>
+                                                <label class="form-label">
+                                                    Role
+                                                </label>
 
-                                                <option value="super_admin"
-                                                        {{ $admin->role == 'super_admin' ? 'selected' : '' }}>
-                                                    Super Admin
-                                                </option>
+                                                <select name="role"
+                                                        class="form-select"
+                                                        required>
 
-                                                <option value="branch_admin"
-                                                        {{ $admin->role == 'branch_admin' ? 'selected' : '' }}>
-                                                    Branch Admin
-                                                </option>
+                                                    <option value="super_admin"
+                                                            {{ $admin->role == 'super_admin' ? 'selected' : '' }}>
+                                                        Super Admin
+                                                    </option>
 
-                                            </select>
+                                                    <option value="branch_admin"
+                                                            {{ $admin->role == 'branch_admin' ? 'selected' : '' }}>
+                                                        Branch Admin
+                                                    </option>
 
-                                        </div>
+                                                </select>
 
-                                        <div class="col-md-6">
+                                            </div>
 
-                                            <label class="form-label">
-                                                New Password
-                                            </label>
+                                            <div class="col-md-6">
 
-                                            <input type="password"
-                                                   name="password"
-                                                   class="form-control"
-                                                   placeholder="Leave blank to keep current password">
+                                                <label class="form-label">
+                                                    New Password
+                                                </label>
+
+                                                <input type="password"
+                                                       name="password"
+                                                       class="form-control"
+                                                       placeholder="Leave blank to keep current password">
+
+                                            </div>
 
                                         </div>
 
                                     </div>
 
-                                </div>
+                                    <div class="modal-footer border-secondary">
 
-                                <div class="modal-footer border-secondary">
+                                        <button type="button"
+                                                class="btn btn-secondary rounded-3"
+                                                data-bs-dismiss="modal">
+                                            Cancel
+                                        </button>
 
-                                    <button type="button"
-                                            class="btn btn-secondary rounded-3"
-                                            data-bs-dismiss="modal">
-                                        Cancel
-                                    </button>
+                                        <button type="submit"
+                                                class="btn btn-success rounded-3">
+                                            Save Changes
+                                        </button>
 
-                                    <button type="submit"
-                                            class="btn btn-success rounded-3">
-                                        Save Changes
-                                    </button>
+                                    </div>
 
-                                </div>
+                                </form>
 
-                            </form>
+                            </div>
 
                         </div>
 

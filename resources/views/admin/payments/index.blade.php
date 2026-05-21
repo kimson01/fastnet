@@ -697,7 +697,7 @@
             <!-- FORM -->
 
             <form method="POST"
-                  action="/admin/payments">
+                  action="/admin/payments/">
 
                 @csrf
 

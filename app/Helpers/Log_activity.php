@@ -12,19 +12,29 @@ if (!function_exists('logActivity'))
 
     )
     {
-        ActivityLog::create([
+        try {
+            ActivityLog::create([
 
-            'user_id' =>
-                auth()->id(),
+                'user_id' =>
+                    auth()->id(),
 
-            'action' =>
-                $action,
+                'action' =>
+                    $action,
 
-            'description' =>
-                $description,
+                'description' =>
+                    $description,
 
-            'ip_address' =>
-                request()->ip(),
-        ]);
+                'ip_address' =>
+                    request()->ip(),
+            ]);
+        } catch (\Throwable $e) {
+            // Log failure but don't break business operations
+            if (config('app.debug')) {
+                logger()->error('Activity logging failed: ' . $e->getMessage(), [
+                    'action' => $action,
+                    'description' => $description,
+                ]);
+            }
+        }
     }
 }
